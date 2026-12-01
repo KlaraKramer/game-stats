@@ -1,0 +1,18 @@
+const GAMES = {
+  geopaint: { name: "GeoPaint" },
+  chronophoto: { name: "ChronoPhoto" },
+  wordle: { name: "Wordle" },
+  extraplot: { name: "Extraplot" },
+  worldwarp: { name: "Geographido WorldWarp" },
+  geomoment: { name: "GeoMoment" },
+  georoute: { name: "GeoRoute" },
+  georankle: { name: "GeoRankle World" },
+  "georankle-europe": { name: "GeoRankle Europe" },
+  geosize: { name: "GeoSize" },
+  geodecide: { name: "GeoDecide" },
+  geodle: { name: "Geodle" },
+  mapquiz: { name: "Geotrivia World Map Quiz" },
+  accentle: { name: "Accentle" },
+};
+
+module.exports = { GAMES };
