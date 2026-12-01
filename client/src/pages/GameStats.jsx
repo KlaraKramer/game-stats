@@ -64,7 +64,7 @@ export default function GameStats() {
     }
     setBusy(true);
     try {
-      const lowerIsBetter = game.yMin !== undefined;
+      const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
       const priorScores = (scores || []).filter((entry) => entry.date !== today);
 
       let isNewHighscore;

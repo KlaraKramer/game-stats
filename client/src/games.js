@@ -96,8 +96,10 @@ export const GAMES = {
     link: "https://geotrivia.com/geodle",
     color: "#a3e635",
     emoji: "❓",
-    yMin: 30,
-    yMax: 1,
+    yMin: 1,
+    yMax: 30,
+    reversed: true,
+    lowerIsBetter: true,
   },
   mapquiz: {
     name: "World Map Quiz",
