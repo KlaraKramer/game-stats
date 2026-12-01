@@ -46,9 +46,74 @@ button {
 }
 
 .topbar-right {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.burger-wrap {
+  position: relative;
+}
+
+.burger-button {
+  width: 42px;
+  height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #b69af3;
+  border-radius: 9px;
+  background: transparent;
+  color: #B6CEF8;
+  cursor: pointer;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.burger-button:hover,
+.burger-button[aria-expanded="true"] {
+  background: rgba(182, 154, 243, 0.1);
+  box-shadow: 0 4px 14px rgba(120, 87, 199, 0.25);
+}
+
+.burger-button span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.burger-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  min-width: 170px;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid #3a3b70;
+  border-radius: 10px;
+  background: #212065;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.burger-menu button {
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: transparent;
+  color: #B6CEF8;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.burger-menu button:hover {
+  background: rgba(182, 154, 243, 0.12);
 }
 
 .username {
@@ -577,4 +642,92 @@ input:focus {
   color: #e4b6f8;
   font-size: 1.35rem;
   font-weight: 800;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.achievement-badge {
+  aspect-ratio: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.achievement-badge.won {
+  border: 2px solid #e4b6f8;
+  background: #212065;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(120, 87, 199, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.achievement-badge.won:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(120, 87, 199, 0.32);
+}
+
+.achievement-badge.locked {
+  border: 2px solid #34384a;
+  background: #242637;
+  color: #777b8c;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.achievement-icon {
+  font-size: 3.25rem;
+  line-height: 1;
+}
+
+.achievement-name {
+  line-height: 1.25;
+}
+
+.achievement-modal {
+  max-width: 420px;
+}
+
+.achievement-modal p {
+  margin: 0;
+  color: #c6cbd8;
+  line-height: 1.55;
+}
+
+.achievement-modal-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .achievement-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .achievement-badge {
+    gap: 8px;
+    padding: 8px 4px;
+    border-radius: 12px;
+  }
+
+  .achievement-icon {
+    font-size: 2rem;
+  }
+
+  .achievement-name {
+    font-size: 0.72rem;
+  }
 }

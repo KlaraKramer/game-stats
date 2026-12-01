@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, Outlet, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
 import Today from "./pages/Today";
 import GameStats from "./pages/GameStats";
+import Achievements from "./pages/Achievements";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -15,6 +17,24 @@ function RequireAuth() {
 function Layout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
+  const openAchievements = () => {
+    setMenuOpen(false);
+    navigate("/achievements");
+  };
+
   return (
     <div className="page">
       <header className="topbar">
@@ -31,15 +51,35 @@ function Layout() {
           >
             Today
           </button>
-          <button
-            className="topbar-button logout-button"
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
-          >
-            Log out
-          </button>
+          <div className="burger-wrap">
+            <button
+              className="burger-button"
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="topbar-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+            {menuOpen && (
+              <div className="burger-menu" id="topbar-menu">
+                <button type="button" onClick={openAchievements}>Achievements</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    logout();
+                    navigate("/login");
+                  }}
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
       <main className="content">
@@ -69,6 +109,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Landing />} />
           <Route path="/today" element={<Today />} />
+          <Route path="/achievements" element={<Achievements />} />
           <Route path="/game/:gameId" element={<GameStats />} />
         </Route>
       </Route>

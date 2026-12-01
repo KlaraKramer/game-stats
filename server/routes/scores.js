@@ -2,6 +2,7 @@ const router = require("express").Router();
 const Score = require("../models/Score");
 const auth = require("../middleware/auth");
 const { GAMES } = require("../games");
+const { syncAchievements } = require("../achievements");
 
 router.get("/:game", auth, async (req, res) => {
   if (!GAMES[req.params.game]) return res.status(404).json({ error: "Unknown game" });
@@ -31,6 +32,7 @@ router.post("/", auth, async (req, res) => {
     { score },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
+  await syncAchievements(req.user._id);
   res.json(entry);
 });
 

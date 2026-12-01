@@ -1,0 +1,92 @@
+import { useEffect, useState } from "react";
+import api from "../api";
+
+const BADGES = [
+  {
+    id: "play-each-game",
+    title: "Play each game once",
+    icon: "🎮",
+    description: "Enter a score in every game at least once.",
+  },
+  {
+    id: "7-day-streak",
+    title: "7-day streak",
+    icon: "🔥",
+    description: "Enter game scores on 7 consecutive days across any of the games.",
+  },
+  {
+    id: "30-day-streak",
+    title: "30-day streak",
+    icon: "🏆",
+    description: "Enter game scores on 30 consecutive days across any of the games.",
+  },
+];
+
+export default function Achievements() {
+  const [earned, setEarned] = useState(new Set());
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .get("/api/achievements")
+      .then(({ data }) => {
+        if (!cancelled) {
+          setEarned(new Set(data.achievements.map((achievement) => achievement.badge)));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setEarned(new Set());
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div>
+      <h2 className="page-title">Achievements</h2>
+      {loading ? (
+        <p className="muted">Loading…</p>
+      ) : (
+        <div className="achievement-grid">
+          {BADGES.map((badge) => {
+            const won = earned.has(badge.id);
+            return (
+              <button
+                key={badge.id}
+                type="button"
+                className={`achievement-badge${won ? " won" : " locked"}`}
+                disabled={!won}
+                onClick={() => won && setSelected(badge)}
+                aria-label={won ? `${badge.title}, earned badge` : `${badge.title}, not yet earned`}
+              >
+                <span className="achievement-icon" aria-hidden="true">{badge.icon}</span>
+                <span className="achievement-name">{badge.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {selected && (
+        <div className="modal-backdrop" role="presentation">
+          <div className="highscore-modal achievement-modal" role="dialog" aria-modal="true" aria-labelledby="achievement-title">
+            <div className="achievement-modal-icon" aria-hidden="true">{selected.icon}</div>
+            <h2 id="achievement-title">{selected.title}</h2>
+            <p>{selected.description}</p>
+            <button type="button" className="btn btn-primary highscore-close" onClick={() => setSelected(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
