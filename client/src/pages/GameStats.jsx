@@ -14,6 +14,11 @@ const ACHIEVEMENT_BADGES = {
   "wordle-2-rows": { title: "2+ rows to spare in Wordle", icon: "🟩" },
   "wordle-3-rows": { title: "3+ rows to spare in Wordle", icon: "🟨" },
   "extraplot-3000": { title: "3000+ points in Extraplot", icon: "📈" },
+  "worldwarp-5": { title: "5/5 correct in WorldWarp", icon: "🌐" },
+  "geomoment-40": { title: "40+ points in GeoMoment", icon: "🖼️" },
+  "georoute-perfect": { title: "Perfect route in GeoRoute", icon: "🧭" },
+  "georankle-world-500": { title: "500+ points in GeoRankle World", icon: "🥇" },
+  "georankle-europe-800": { title: "800+ points in GeoRankle Europe", icon: "🥈" },
 };
 
 const isNewHighscore = (value, priorScores, lowerIsBetter) => {

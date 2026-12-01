@@ -50,6 +50,36 @@ const BADGES = [
     icon: "📈",
     description: "Score at least 3000 points in Extraplot on one day.",
   },
+  {
+    id: "worldwarp-5",
+    title: "5/5 correct in WorldWarp",
+    icon: "🌐",
+    description: "Score exactly 5 points in WorldWarp on one day.",
+  },
+  {
+    id: "geomoment-40",
+    title: "40+ points in GeoMoment",
+    icon: "🖼️",
+    description: "Score at least 40 points in GeoMoment on one day.",
+  },
+  {
+    id: "georoute-perfect",
+    title: "Perfect route in GeoRoute",
+    icon: "🧭",
+    description: "Have exactly 0 unnecessary guesses in GeoRoute on one day.",
+  },
+  {
+    id: "georankle-world-500",
+    title: "500+ points in GeoRankle World",
+    icon: "🥇",
+    description: "Score at least 500 points in GeoRankle World on one day.",
+  },
+  {
+    id: "georankle-europe-800",
+    title: "800+ points in GeoRankle Europe",
+    icon: "🥈",
+    description: "Score at least 800 points in GeoRankle Europe on one day.",
+  },
 ];
 
 export default function Achievements() {

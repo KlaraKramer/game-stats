@@ -26,6 +26,21 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "extraplot" && entry.score >= 3000)) {
     won.add("extraplot-3000");
   }
+  if (scores.some((entry) => entry.game === "worldwarp" && entry.score === 5)) {
+    won.add("worldwarp-5");
+  }
+  if (scores.some((entry) => entry.game === "geomoment" && entry.score >= 40)) {
+    won.add("geomoment-40");
+  }
+  if (scores.some((entry) => entry.game === "georoute" && entry.score === 0)) {
+    won.add("georoute-perfect");
+  }
+  if (scores.some((entry) => entry.game === "georankle" && entry.score >= 500)) {
+    won.add("georankle-world-500");
+  }
+  if (scores.some((entry) => entry.game === "georankle-europe" && entry.score >= 800)) {
+    won.add("georankle-europe-800");
+  }
 
   const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
   let longestRun = 0;
