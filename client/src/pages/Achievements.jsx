@@ -157,6 +157,42 @@ const BADGES = [
     percent: true,
     description: "Score 100% in the World Map Quiz on one day.",
   },
+  {
+    id: "accentle-7000",
+    title: "7000+ points in Accentle",
+    icon: "🗣️",
+    description: "Score at least 7000 points in Accentle on one day.",
+  },
+  {
+    id: "chronophoto-4000",
+    title: "4000+ points in ChronoPhoto",
+    icon: "⏱️",
+    description: "Score at least 4000 points in ChronoPhoto on one day.",
+  },
+  {
+    id: "chronophoto-perfect",
+    title: "Perfect score in ChronoPhoto",
+    icon: "🎯",
+    description: "Score exactly 5000 points in ChronoPhoto on one day.",
+  },
+  {
+    id: "geopaint-47",
+    title: "47+ points in GeoPaint",
+    icon: "🎨",
+    description: "Score at least 47 points in GeoPaint on one day.",
+  },
+  {
+    id: "geopaint-49",
+    title: "49+ points in GeoPaint",
+    icon: "🖌️",
+    description: "Score at least 49 points in GeoPaint on one day.",
+  },
+  {
+    id: "geopaint-perfect",
+    title: "Perfect score in GeoPaint",
+    icon: "🏆",
+    description: "Score exactly 50 points in GeoPaint on one day.",
+  },
 ];
 
 export default function Achievements() {

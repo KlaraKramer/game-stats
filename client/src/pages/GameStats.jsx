@@ -10,7 +10,12 @@ const ACHIEVEMENT_BADGES = {
   "7-day-streak": { title: "7-day streak", icon: "🔥" },
   "30-day-streak": { title: "30-day streak", icon: "🏆" },
   "chronophoto-3000": { title: "3000+ points in ChronoPhoto", icon: "⏱️" },
+  "chronophoto-4000": { title: "4000+ points in ChronoPhoto", icon: "⏱️" },
+  "chronophoto-perfect": { title: "Perfect score in ChronoPhoto", icon: "🎯" },
   "geopaint-45": { title: "45+ points in GeoPaint", icon: "🎨" },
+  "geopaint-47": { title: "47+ points in GeoPaint", icon: "🎨" },
+  "geopaint-49": { title: "49+ points in GeoPaint", icon: "🖌️" },
+  "geopaint-perfect": { title: "Perfect score in GeoPaint", icon: "🏆" },
   "wordle-2-rows": { title: "2+ rows to spare in Wordle", icon: "🟩" },
   "wordle-3-rows": { title: "3+ rows to spare in Wordle", icon: "🟨" },
   "extraplot-3000": { title: "3000+ points in Extraplot", icon: "📈" },
@@ -26,6 +31,7 @@ const ACHIEVEMENT_BADGES = {
   "geodle-7": { title: "Less than 7 guesses in Geodle", icon: "🎯" },
   "geodle-5": { title: "Less than 5 guesses in Geodle", icon: "🏹" },
   "geodle-3": { title: "Less than 3 guesses in Geodle", icon: "⚡" },
+  "accentle-7000": { title: "7000+ points in Accentle", icon: "🗣️" },
 };
 
 const isNewHighscore = (value, priorScores, lowerIsBetter) => {

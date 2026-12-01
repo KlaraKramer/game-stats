@@ -14,8 +14,23 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "chronophoto" && entry.score >= 3000)) {
     won.add("chronophoto-3000");
   }
+  if (scores.some((entry) => entry.game === "chronophoto" && entry.score >= 4000)) {
+    won.add("chronophoto-4000");
+  }
+  if (scores.some((entry) => entry.game === "chronophoto" && entry.score === 5000)) {
+    won.add("chronophoto-perfect");
+  }
   if (scores.some((entry) => entry.game === "geopaint" && entry.score >= 45)) {
     won.add("geopaint-45");
+  }
+  if (scores.some((entry) => entry.game === "geopaint" && entry.score >= 47)) {
+    won.add("geopaint-47");
+  }
+  if (scores.some((entry) => entry.game === "geopaint" && entry.score >= 49)) {
+    won.add("geopaint-49");
+  }
+  if (scores.some((entry) => entry.game === "geopaint" && entry.score === 50)) {
+    won.add("geopaint-perfect");
   }
   if (scores.some((entry) => entry.game === "wordle" && entry.score >= 2)) {
     won.add("wordle-2-rows");
@@ -76,6 +91,9 @@ async function syncAchievements(userId) {
   }
   if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 100)) {
     won.add("mapquiz-100");
+  }
+  if (scores.some((entry) => entry.game === "accentle" && entry.score >= 7000)) {
+    won.add("accentle-7000");
   }
 
   const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
