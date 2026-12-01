@@ -53,8 +53,10 @@ export const GAMES = {
     link: "https://geotrivia.com/georoute",
     color: "#11ad9b",
     emoji: "🧭",
-    yMin: 10,
-    yMax: 0,
+    yMin: 0,
+    yMax: 10,
+    reversed: true,
+    lowerIsBetter: true,
   },
   georankle: {
     name: "GeoRankle World",

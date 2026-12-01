@@ -133,7 +133,7 @@ export default function GameStats() {
             {filteredScores.length === 0 ? (
               <p className="muted">No scores in this period.</p>
             ) : (
-              <ScoreChart data={filteredScores} unit={game.unit} yMax={game.yMax} yMin={game.yMin} color={game.color} />
+              <ScoreChart data={filteredScores} unit={game.unit} yMax={game.yMax} yMin={game.yMin} reversed={game.reversed} color={game.color} />
             )}
           </>
         )}

@@ -239,6 +239,12 @@ input[type="date"] {
   font-weight: 700;
 }
 
+.tile-score {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
 .tile-unit {
   color: #8b91a5;
   font-size: 0.85rem;
@@ -267,6 +273,10 @@ input[type="date"] {
 
   .tile-name {
     font-size: 1rem;
+  }
+
+  .tile-score {
+    font-size: 1.1rem;
   }
 
   .tile-unit {

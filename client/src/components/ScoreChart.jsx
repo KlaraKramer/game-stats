@@ -8,7 +8,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-export default function ScoreChart({ data, unit, yMin, yMax, color }) {
+export default function ScoreChart({ data, unit, yMin, yMax, color, reversed }) {
+  const domain = reversed
+    ? [yMax, yMin]
+    : yMin !== undefined
+      ? [yMin, yMax]
+      : [0, yMax ?? "auto"];
+
   return (
     <div className="chart-wrap">
       <ResponsiveContainer width="100%" height={340}>
@@ -23,7 +29,8 @@ export default function ScoreChart({ data, unit, yMin, yMax, color }) {
           <YAxis
             stroke="#8b91a5"
             label={{ value: unit, angle: -90, position: "insideLeft", offset: 8, fill: "#c6cbd8" }}
-            domain={yMin !== undefined ? [yMin, yMax] : [0, yMax ?? "auto"]}
+            domain={domain}
+            reversed={reversed}
           />
           <Tooltip
             labelFormatter={(d) => new Date(`${d}T00:00:00`).toLocaleDateString()}
