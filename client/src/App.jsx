@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Outlet, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
@@ -18,8 +18,10 @@ function Layout() {
     <div className="page">
       <header className="topbar">
         <span className="brand">
-          <img className="app-icon" src="/game-stats-icon.png" alt="" />
-          Game Stats Tracker
+          <Link className="brand-home-link" to="/" aria-label="GameStats landing page">
+            <img className="app-icon" src="/game-stats-icon.png" alt="" />
+          </Link>
+          GameStats
         </span>
         <div className="topbar-right">
           <span className="username">{user?.username}</span>

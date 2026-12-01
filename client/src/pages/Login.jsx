@@ -32,7 +32,7 @@ export default function Login() {
       <form className="card login-card" onSubmit={submit}>
         <h1 className="login-title">
           <img className="login-app-icon" src="/game-stats-icon.png" alt="" />
-          Game Stats Tracker
+          <span>GameStats</span>
         </h1>
         <p className="login-sub">Track your daily scores across all your games.</p>
         <div className="segmented">
