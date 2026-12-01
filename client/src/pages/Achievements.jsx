@@ -195,6 +195,69 @@ const BADGES = [
   },
 ];
 
+const SECTIONS = [
+  {
+    title: "General",
+    badgeIds: ["7-day-streak", "30-day-streak", "play-each-game"],
+  },
+  {
+    title: "GeoPaint",
+    badgeIds: ["geopaint-45", "geopaint-47", "geopaint-49", "geopaint-perfect"],
+  },
+  {
+    title: "ChronoPhoto",
+    badgeIds: ["chronophoto-3000", "chronophoto-4000", "chronophoto-perfect"],
+  },
+  {
+    title: "Wordle",
+    badgeIds: ["wordle-2-rows", "wordle-3-rows"],
+  },
+  {
+    title: "Extraplot",
+    badgeIds: ["extraplot-3000"],
+  },
+  {
+    title: "Geographido WorldWarp",
+    badgeIds: ["worldwarp-5"],
+  },
+  {
+    title: "GeoMoment",
+    badgeIds: ["geomoment-40"],
+  },
+  {
+    title: "GeoRoute",
+    badgeIds: ["georoute-perfect"],
+  },
+  {
+    title: "GeoRankle World",
+    badgeIds: ["georankle-world-500"],
+  },
+  {
+    title: "GeoRankle Europe",
+    badgeIds: ["georankle-europe-800"],
+  },
+  {
+    title: "GeoSize",
+    badgeIds: ["geosize-30", "geosize-40"],
+  },
+  {
+    title: "GeoDecide",
+    badgeIds: ["geodecide-15"],
+  },
+  {
+    title: "Geodle",
+    badgeIds: ["geodle-10", "geodle-7", "geodle-5", "geodle-3"],
+  },
+  {
+    title: "Geotrivia World Map Quiz",
+    badgeIds: ["mapquiz-70", "mapquiz-80", "mapquiz-90", "mapquiz-95", "mapquiz-100"],
+  },
+  {
+    title: "Accentle",
+    badgeIds: ["accentle-7000"],
+  },
+];
+
 export default function Achievements() {
   const [earned, setEarned] = useState(new Set());
   const [loading, setLoading] = useState(true);
@@ -228,23 +291,32 @@ export default function Achievements() {
       {loading ? (
         <p className="muted">Loading…</p>
       ) : (
-        <div className="achievement-grid">
-          {BADGES.map((badge) => {
-            const won = earned.has(badge.id);
-            return (
-              <button
-                key={badge.id}
-                type="button"
-                className={`achievement-badge${won ? " won" : " locked"}`}
-                disabled={!won}
-                onClick={() => won && setSelected(badge)}
-                aria-label={won ? `${badge.title}, earned badge` : `${badge.title}, not yet earned`}
-              >
-                <span className={badge.percent ? "achievement-icon achievement-percent-icon" : "achievement-icon"} aria-hidden="true">{badge.icon}</span>
-                <span className="achievement-name">{badge.title}</span>
-              </button>
-            );
-          })}
+        <div>
+          {SECTIONS.map((section) => (
+            <section className="achievement-section" key={section.title}>
+              <h3 className="achievement-section-title">{section.title}</h3>
+              <div className="achievement-grid">
+                {section.badgeIds.map((badgeId) => {
+                  const badge = BADGES.find((item) => item.id === badgeId);
+                  if (!badge) return null;
+                  const won = earned.has(badge.id);
+                  return (
+                    <button
+                      key={badge.id}
+                      type="button"
+                      className={`achievement-badge${won ? " won" : " locked"}`}
+                      disabled={!won}
+                      onClick={() => won && setSelected(badge)}
+                      aria-label={won ? `${badge.title}, earned badge` : `${badge.title}, not yet earned`}
+                    >
+                      <span className={badge.percent ? "achievement-icon achievement-percent-icon" : "achievement-icon"} aria-hidden="true">{badge.icon}</span>
+                      <span className="achievement-name">{badge.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       )}
 

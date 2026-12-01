@@ -742,6 +742,21 @@ input:focus {
   font-size: 1.75rem;
 }
 
+.achievement-section + .achievement-section {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid #34384a;
+}
+
+.achievement-section-title {
+  margin: 0 0 12px;
+  color: #c6cbd8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 600px) {
   .achievement-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
