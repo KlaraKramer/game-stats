@@ -38,14 +38,32 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "wordle" && entry.score >= 3)) {
     won.add("wordle-3-rows");
   }
+  if (scores.some((entry) => entry.game === "wordle" && entry.score >= 4)) {
+    won.add("wordle-4-rows");
+  }
+  if (scores.some((entry) => entry.game === "wordle" && entry.score >= 5)) {
+    won.add("wordle-1-try");
+  }
   if (scores.some((entry) => entry.game === "extraplot" && entry.score >= 3000)) {
     won.add("extraplot-3000");
+  }
+  if (scores.some((entry) => entry.game === "extraplot" && entry.score >= 4000)) {
+    won.add("extraplot-4000");
+  }
+  if (scores.some((entry) => entry.game === "extraplot" && entry.score >= 4500)) {
+    won.add("extraplot-4500");
   }
   if (scores.some((entry) => entry.game === "worldwarp" && entry.score === 5)) {
     won.add("worldwarp-5");
   }
   if (scores.some((entry) => entry.game === "geomoment" && entry.score >= 40)) {
     won.add("geomoment-40");
+  }
+  if (scores.some((entry) => entry.game === "geomoment" && entry.score >= 45)) {
+    won.add("geomoment-45");
+  }
+  if (scores.some((entry) => entry.game === "geomoment" && entry.score >= 47)) {
+    won.add("geomoment-47");
   }
   if (scores.some((entry) => entry.game === "georoute" && entry.score === 0)) {
     won.add("georoute-perfect");

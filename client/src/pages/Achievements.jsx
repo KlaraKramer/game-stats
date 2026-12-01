@@ -45,10 +45,34 @@ const BADGES = [
     description: "Finish Wordle with at least 3 rows to spare on one day.",
   },
   {
+    id: "wordle-4-rows",
+    title: "4+ rows to spare in Wordle",
+    icon: "🟦",
+    description: "Finish Wordle with at least 4 rows to spare on one day.",
+  },
+  {
+    id: "wordle-1-try",
+    title: "Wordle guessed in 1 try",
+    icon: "🏆",
+    description: "Finish Wordle with exactly 5 rows to spare on one day.",
+  },
+  {
     id: "extraplot-3000",
     title: "3000+ points in Extraplot",
     icon: "📈",
     description: "Score at least 3000 points in Extraplot on one day.",
+  },
+  {
+    id: "extraplot-4000",
+    title: "4000+ points in Extraplot",
+    icon: "📊",
+    description: "Score at least 4000 points in Extraplot on one day.",
+  },
+  {
+    id: "extraplot-4500",
+    title: "4500+ points in Extraplot",
+    icon: "🏆",
+    description: "Score at least 4500 points in Extraplot on one day.",
   },
   {
     id: "worldwarp-5",
@@ -61,6 +85,18 @@ const BADGES = [
     title: "40+ points in GeoMoment",
     icon: "🖼️",
     description: "Score at least 40 points in GeoMoment on one day.",
+  },
+  {
+    id: "geomoment-45",
+    title: "45+ points in GeoMoment",
+    icon: "🌄",
+    description: "Score at least 45 points in GeoMoment on one day.",
+  },
+  {
+    id: "geomoment-47",
+    title: "47+ points in GeoMoment",
+    icon: "🏆",
+    description: "Score at least 47 points in GeoMoment on one day.",
   },
   {
     id: "georoute-perfect",
@@ -210,11 +246,11 @@ const SECTIONS = [
   },
   {
     title: "Wordle",
-    badgeIds: ["wordle-2-rows", "wordle-3-rows"],
+    badgeIds: ["wordle-2-rows", "wordle-3-rows", "wordle-4-rows", "wordle-1-try"],
   },
   {
     title: "Extraplot",
-    badgeIds: ["extraplot-3000"],
+    badgeIds: ["extraplot-3000", "extraplot-4000", "extraplot-4500"],
   },
   {
     title: "Geographido WorldWarp",
@@ -222,7 +258,7 @@ const SECTIONS = [
   },
   {
     title: "GeoMoment",
-    badgeIds: ["geomoment-40"],
+    badgeIds: ["geomoment-40", "geomoment-45", "geomoment-47"],
   },
   {
     title: "GeoRoute",
