@@ -63,7 +63,7 @@ export const GAMES = {
     unit: "points",
     link: "https://geotrivia.com/georankle",
     color: "#c084fc",
-    emoji: "🏆",
+    emoji: "🥇",
     yMax: 1000,
   },
   "georankle-europe": {

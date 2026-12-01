@@ -55,7 +55,7 @@ export default function Landing() {
               <span className="tile-name">{g.name}</span>
               {best ? (
                 <>
-                  <span className="tile-score" style={{ color: g.color }}>{best.score}</span>
+                  <span className="tile-score" style={{ color: g.color }}>🏆 {best.score} {g.unit}</span>
                   <span className="tile-unit">{formatDate(best.date)}</span>
                 </>
               ) : (

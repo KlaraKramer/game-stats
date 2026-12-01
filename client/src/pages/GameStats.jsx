@@ -19,6 +19,7 @@ export default function GameStats() {
   const [pastMessage, setPastMessage] = useState("");
   const [pastError, setPastError] = useState("");
   const [range, setRange] = useState("all");
+  const [highscore, setHighscore] = useState(null);
 
   const today = new Date().toISOString().slice(0, 10);
   const todayEntry = useMemo(() => scores?.find((s) => s.date === today), [scores, today]);
@@ -63,9 +64,29 @@ export default function GameStats() {
     }
     setBusy(true);
     try {
+      const lowerIsBetter = game.yMin !== undefined;
+      const priorScores = (scores || []).filter((entry) => entry.date !== today);
+
+      let isNewHighscore;
+      if (todayEntry) {
+        const existingHigh = lowerIsBetter
+          ? Math.min(...priorScores.map((entry) => entry.score), todayEntry.score)
+          : Math.max(...priorScores.map((entry) => entry.score), todayEntry.score);
+        isNewHighscore = lowerIsBetter
+          ? value < existingHigh
+          : value > existingHigh;
+      } else if (priorScores.length > 0) {
+        isNewHighscore = lowerIsBetter
+          ? value < Math.min(...priorScores.map((entry) => entry.score))
+          : value > Math.max(...priorScores.map((entry) => entry.score));
+      } else {
+        isNewHighscore = true;
+      }
+
       await saveScore(value);
       setMessage(todayEntry ? "Today's score updated!" : "Score saved!");
       setScoreInput("");
+      if (isNewHighscore) setHighscore(value);
     } catch (err) {
       setError(err.response?.data?.error || "Could not save score");
     } finally {
@@ -209,6 +230,18 @@ export default function GameStats() {
           </div>
         )}
       </div>
+
+      {highscore !== null && (
+        <div className="modal-backdrop" role="presentation" style={{ "--tile-color": game.color }}>
+          <div className="highscore-modal" role="dialog" aria-modal="true" aria-labelledby="highscore-title">
+            <div className="highscore-confetti" aria-hidden="true">🎉</div>
+            <h2 id="highscore-title">New Highscore: {highscore}</h2>
+            <button type="button" className="btn btn-primary highscore-close" onClick={() => setHighscore(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

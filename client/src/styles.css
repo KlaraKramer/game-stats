@@ -497,3 +497,44 @@ input:focus {
   height: 64px;
   margin-right: 0;
 }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 11, 30, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.highscore-modal {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px;
+  text-align: center;
+  background: #212065;
+  border: 2px solid var(--tile-color, #4f8cff);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+.highscore-confetti {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.highscore-modal h2 {
+  margin: 0;
+  color: #B6CEF8;
+  font-size: 1.35rem;
+}
+
+.highscore-close {
+  min-width: 110px;
+}
