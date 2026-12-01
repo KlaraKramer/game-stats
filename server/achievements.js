@@ -3,12 +3,28 @@ const Score = require("./models/Score");
 const { GAMES } = require("./games");
 
 async function syncAchievements(userId) {
-  const scores = await Score.find({ user: userId }).select("game date");
+  const scores = await Score.find({ user: userId }).select("game date score");
   const won = new Set();
 
   const playedGames = new Set(scores.map((score) => score.game));
   if (Object.keys(GAMES).every((game) => playedGames.has(game))) {
     won.add("play-each-game");
+  }
+
+  if (scores.some((entry) => entry.game === "chronophoto" && entry.score >= 3000)) {
+    won.add("chronophoto-3000");
+  }
+  if (scores.some((entry) => entry.game === "geopaint" && entry.score >= 45)) {
+    won.add("geopaint-45");
+  }
+  if (scores.some((entry) => entry.game === "wordle" && entry.score >= 2)) {
+    won.add("wordle-2-rows");
+  }
+  if (scores.some((entry) => entry.game === "wordle" && entry.score >= 3)) {
+    won.add("wordle-3-rows");
+  }
+  if (scores.some((entry) => entry.game === "extraplot" && entry.score >= 3000)) {
+    won.add("extraplot-3000");
   }
 
   const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
@@ -30,6 +46,10 @@ async function syncAchievements(userId) {
   if (longestRun >= 7) won.add("7-day-streak");
   if (longestRun >= 30) won.add("30-day-streak");
 
+  const existing = await Achievement.find({ user: userId }).select("badge");
+  const existingBadges = new Set(existing.map(({ badge }) => badge));
+  const newlyUnlocked = [...won].filter((badge) => !existingBadges.has(badge));
+
   await Promise.all(
     [...won].map((badge) =>
       Achievement.updateOne(
@@ -40,7 +60,7 @@ async function syncAchievements(userId) {
     )
   );
 
-  return [...won];
+  return { won: [...won], newlyUnlocked };
 }
 
 module.exports = { syncAchievements };

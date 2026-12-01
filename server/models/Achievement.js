@@ -5,7 +5,16 @@ const achievementSchema = new mongoose.Schema({
   badge: {
     type: String,
     required: true,
-    enum: ["play-each-game", "7-day-streak", "30-day-streak"],
+    enum: [
+      "play-each-game",
+      "7-day-streak",
+      "30-day-streak",
+      "chronophoto-3000",
+      "geopaint-45",
+      "wordle-2-rows",
+      "wordle-3-rows",
+      "extraplot-3000",
+    ],
   },
   earnedAt: { type: Date, required: true, default: Date.now },
 });

@@ -20,6 +20,36 @@ const BADGES = [
     icon: "🏆",
     description: "Enter game scores on 30 consecutive days across any of the games.",
   },
+  {
+    id: "chronophoto-3000",
+    title: "3000+ points in ChronoPhoto",
+    icon: "⏱️",
+    description: "Score at least 3000 points in ChronoPhoto on one day.",
+  },
+  {
+    id: "geopaint-45",
+    title: "45+ points in GeoPaint",
+    icon: "🎨",
+    description: "Score at least 45 points in GeoPaint on one day.",
+  },
+  {
+    id: "wordle-2-rows",
+    title: "2+ rows to spare in Wordle",
+    icon: "🟩",
+    description: "Finish Wordle with at least 2 rows to spare on one day.",
+  },
+  {
+    id: "wordle-3-rows",
+    title: "3+ rows to spare in Wordle",
+    icon: "🟨",
+    description: "Finish Wordle with at least 3 rows to spare on one day.",
+  },
+  {
+    id: "extraplot-3000",
+    title: "3000+ points in Extraplot",
+    icon: "📈",
+    description: "Score at least 3000 points in Extraplot on one day.",
+  },
 ];
 
 export default function Achievements() {

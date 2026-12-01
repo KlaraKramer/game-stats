@@ -32,8 +32,8 @@ router.post("/", auth, async (req, res) => {
     { score },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
-  await syncAchievements(req.user._id);
-  res.json(entry);
+  const { newlyUnlocked } = await syncAchievements(req.user._id);
+  res.json({ ...entry.toObject(), newlyUnlocked });
 });
 
 module.exports = router;

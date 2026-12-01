@@ -5,6 +5,23 @@ import { GAMES } from "../games";
 import ScoreChart from "../components/ScoreChart";
 import GameIcon from "../components/GameIcon";
 
+const ACHIEVEMENT_BADGES = {
+  "play-each-game": { title: "Play each game once", icon: "🎮" },
+  "7-day-streak": { title: "7-day streak", icon: "🔥" },
+  "30-day-streak": { title: "30-day streak", icon: "🏆" },
+  "chronophoto-3000": { title: "3000+ points in ChronoPhoto", icon: "⏱️" },
+  "geopaint-45": { title: "45+ points in GeoPaint", icon: "🎨" },
+  "wordle-2-rows": { title: "2+ rows to spare in Wordle", icon: "🟩" },
+  "wordle-3-rows": { title: "3+ rows to spare in Wordle", icon: "🟨" },
+  "extraplot-3000": { title: "3000+ points in Extraplot", icon: "📈" },
+};
+
+const isNewHighscore = (value, priorScores, lowerIsBetter) => {
+  if (priorScores.length === 0) return true;
+  if (lowerIsBetter) return value < Math.min(...priorScores.map((entry) => entry.score));
+  return value > Math.max(...priorScores.map((entry) => entry.score));
+};
+
 export default function GameStats() {
   const { gameId } = useParams();
   const game = GAMES[gameId];
@@ -20,6 +37,7 @@ export default function GameStats() {
   const [pastError, setPastError] = useState("");
   const [range, setRange] = useState("all");
   const [highscore, setHighscore] = useState(null);
+  const [unlockedAchievements, setUnlockedAchievements] = useState([]);
 
   const today = new Date().toISOString().slice(0, 10);
   const todayEntry = useMemo(() => scores?.find((s) => s.date === today), [scores, today]);
@@ -36,6 +54,8 @@ export default function GameStats() {
     setScores(null);
     setMessage("");
     setError("");
+    setHighscore(null);
+    setUnlockedAchievements([]);
     api
       .get(`/api/scores/${gameId}`)
       .then((res) => setScores(res.data))
@@ -46,6 +66,12 @@ export default function GameStats() {
 
   const saveScore = async (scoreValue, date) => {
     const { data } = await api.post("/api/scores", { game: gameId, score: scoreValue, date });
+    const newlyUnlocked = (data.newlyUnlocked || [])
+      .map((id) => ACHIEVEMENT_BADGES[id])
+      .filter(Boolean);
+    if (newlyUnlocked.length > 0) {
+      setUnlockedAchievements((current) => [...current, ...newlyUnlocked]);
+    }
     setScores((prev) => {
       const rest = (prev || []).filter((s) => s.date !== data.date);
       return [...rest, data].sort((a, b) => a.date.localeCompare(b.date));
@@ -66,27 +92,12 @@ export default function GameStats() {
     try {
       const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
       const priorScores = (scores || []).filter((entry) => entry.date !== today);
-
-      let isNewHighscore;
-      if (todayEntry) {
-        const existingHigh = lowerIsBetter
-          ? Math.min(...priorScores.map((entry) => entry.score), todayEntry.score)
-          : Math.max(...priorScores.map((entry) => entry.score), todayEntry.score);
-        isNewHighscore = lowerIsBetter
-          ? value < existingHigh
-          : value > existingHigh;
-      } else if (priorScores.length > 0) {
-        isNewHighscore = lowerIsBetter
-          ? value < Math.min(...priorScores.map((entry) => entry.score))
-          : value > Math.max(...priorScores.map((entry) => entry.score));
-      } else {
-        isNewHighscore = true;
-      }
+      const isHighscore = isNewHighscore(value, priorScores, lowerIsBetter);
 
       await saveScore(value);
       setMessage(todayEntry ? "Today's score updated!" : "Score saved!");
       setScoreInput("");
-      if (isNewHighscore) setHighscore(value);
+      if (isHighscore) setHighscore(value);
     } catch (err) {
       setError(err.response?.data?.error || "Could not save score");
     } finally {
@@ -109,9 +120,14 @@ export default function GameStats() {
     }
     setBusy(true);
     try {
+      const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
+      const priorScores = (scores || []).filter((entry) => entry.date !== pastDate);
+      const isHighscore = isNewHighscore(value, priorScores, lowerIsBetter);
+
       await saveScore(value, pastDate);
       setPastMessage(pastEntry ? "Score updated!" : "Score saved!");
       setPastInput("");
+      if (isHighscore) setHighscore(value);
     } catch (err) {
       setPastError(err.response?.data?.error || "Could not save score");
     } finally {
@@ -231,7 +247,7 @@ export default function GameStats() {
         )}
       </div>
 
-      {highscore !== null && (
+      {highscore !== null ? (
         <div className="modal-backdrop" role="presentation" style={{ "--tile-color": game.color }}>
           <div className="highscore-modal" role="dialog" aria-modal="true" aria-labelledby="highscore-title">
             <div className="highscore-confetti" aria-hidden="true">🎉</div>
@@ -241,7 +257,23 @@ export default function GameStats() {
             </button>
           </div>
         </div>
-      )}
+      ) : unlockedAchievements.length > 0 ? (
+        <div className="modal-backdrop" role="presentation" style={{ "--tile-color": game.color }}>
+          <div className="highscore-modal achievement-modal" role="dialog" aria-modal="true" aria-labelledby="achievement-title">
+            <div className="highscore-confetti" aria-hidden="true">🎉</div>
+            <h2 id="achievement-title">New Achievement Unlocked:</h2>
+            <div className="achievement-modal-icon" aria-hidden="true">{unlockedAchievements[0].icon}</div>
+            <h2>{unlockedAchievements[0].title}</h2>
+            <button
+              type="button"
+              className="btn btn-primary highscore-close"
+              onClick={() => setUnlockedAchievements((current) => current.slice(1))}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
