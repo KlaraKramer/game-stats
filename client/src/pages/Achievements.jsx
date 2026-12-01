@@ -80,6 +80,48 @@ const BADGES = [
     icon: "🥈",
     description: "Score at least 800 points in GeoRankle Europe on one day.",
   },
+  {
+    id: "geosize-30",
+    title: "30+ points in GeoSize",
+    icon: "📏",
+    description: "Score at least 30 points in GeoSize on one day.",
+  },
+  {
+    id: "geosize-40",
+    title: "40+ points in GeoSize",
+    icon: "📐",
+    description: "Score at least 40 points in GeoSize on one day.",
+  },
+  {
+    id: "geodecide-15",
+    title: "15/15 correct in GeoDecide",
+    icon: "✅",
+    description: "Score exactly 15 points in GeoDecide on one day.",
+  },
+  {
+    id: "geodle-10",
+    title: "Less than 10 guesses in Geodle",
+    icon: "🔢",
+    description: "Use fewer than 10 guesses in Geodle on one day.",
+  },
+  {
+    id: "geodle-7",
+    title: "Less than 7 guesses in Geodle",
+    icon: "🎯",
+    description: "Use fewer than 7 guesses in Geodle on one day.",
+  },
+  {
+    id: "geodle-5",
+    title: "Less than 5 guesses in Geodle",
+    icon: "🏹",
+    description: "Use fewer than 5 guesses in Geodle on one day.",
+  },
+  {
+    id: "geodle-3",
+    title: "Less than 3 guesses in Geodle",
+    icon: "⚡",
+    description: "Use fewer than 3 guesses in Geodle on one day.",
+  },
 ];
 
 export default function Achievements() {

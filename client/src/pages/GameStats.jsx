@@ -19,6 +19,13 @@ const ACHIEVEMENT_BADGES = {
   "georoute-perfect": { title: "Perfect route in GeoRoute", icon: "🧭" },
   "georankle-world-500": { title: "500+ points in GeoRankle World", icon: "🥇" },
   "georankle-europe-800": { title: "800+ points in GeoRankle Europe", icon: "🥈" },
+  "geosize-30": { title: "30+ points in GeoSize", icon: "📏" },
+  "geosize-40": { title: "40+ points in GeoSize", icon: "📐" },
+  "geodecide-15": { title: "15/15 correct in GeoDecide", icon: "✅" },
+  "geodle-10": { title: "Less than 10 guesses in Geodle", icon: "🔢" },
+  "geodle-7": { title: "Less than 7 guesses in Geodle", icon: "🎯" },
+  "geodle-5": { title: "Less than 5 guesses in Geodle", icon: "🏹" },
+  "geodle-3": { title: "Less than 3 guesses in Geodle", icon: "⚡" },
 };
 
 const isNewHighscore = (value, priorScores, lowerIsBetter) => {

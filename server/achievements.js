@@ -41,6 +41,27 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "georankle-europe" && entry.score >= 800)) {
     won.add("georankle-europe-800");
   }
+  if (scores.some((entry) => entry.game === "geosize" && entry.score >= 30)) {
+    won.add("geosize-30");
+  }
+  if (scores.some((entry) => entry.game === "geosize" && entry.score >= 40)) {
+    won.add("geosize-40");
+  }
+  if (scores.some((entry) => entry.game === "geodecide" && entry.score === 15)) {
+    won.add("geodecide-15");
+  }
+  if (scores.some((entry) => entry.game === "geodle" && entry.score < 10)) {
+    won.add("geodle-10");
+  }
+  if (scores.some((entry) => entry.game === "geodle" && entry.score < 7)) {
+    won.add("geodle-7");
+  }
+  if (scores.some((entry) => entry.game === "geodle" && entry.score < 5)) {
+    won.add("geodle-5");
+  }
+  if (scores.some((entry) => entry.game === "geodle" && entry.score < 3)) {
+    won.add("geodle-3");
+  }
 
   const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
   let longestRun = 0;
