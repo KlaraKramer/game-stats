@@ -30,7 +30,10 @@ export default function Login() {
   return (
     <div className="login-screen">
       <form className="card login-card" onSubmit={submit}>
-        <h1 className="login-title">🎮 Game Stats Tracker</h1>
+        <h1 className="login-title">
+          <img className="login-app-icon" src="/game-stats-icon.png" alt="" />
+          Game Stats Tracker
+        </h1>
         <p className="login-sub">Track your daily scores across all your games.</p>
         <div className="segmented">
           <button
@@ -71,22 +74,6 @@ export default function Login() {
         <button className="btn btn-primary" disabled={busy}>
           {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
         </button>
-        {mode === "login" && (
-          <p className="hint">
-            No account yet?{" "}
-            <button type="button" className="linklike" onClick={() => setMode("signup")}>
-              Sign up
-            </button>
-          </p>
-        )}
-        {mode === "signup" && (
-          <p className="hint">
-            Already registered?{" "}
-            <Link className="linklike" to="/login" onClick={() => setMode("login")}>
-              Log in
-            </Link>
-          </p>
-        )}
       </form>
     </div>
   );

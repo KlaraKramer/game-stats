@@ -33,6 +33,9 @@ button {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 1.05rem;
 }
@@ -302,6 +305,12 @@ input[type="date"] {
   background: #232178;
 }
 
+.login-card .btn-primary:hover:not(:disabled) {
+  background: #151440;
+  outline: 2px solid #e4b6f8;
+  outline-offset: 2px;
+}
+
 .btn-ghost {
   background: transparent;
   color: #8b91a5;
@@ -354,6 +363,11 @@ input:focus {
   padding: 20px;
 }
 
+.login-screen,
+.login-screen * {
+  color: #fff;
+}
+
 .login-card {
   width: 100%;
   max-width: 380px;
@@ -365,6 +379,9 @@ input:focus {
 .login-title {
   margin: 0;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .login-sub {
@@ -435,10 +452,31 @@ input:focus {
   text-decoration: none;
 }
 
+.login-screen .segmented button.active,
+.login-screen .error,
+.login-screen .success {
+  color: #fff;
+}
+
 .center-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #8b91a5;
+}
+
+.app-icon,
+.login-app-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.login-app-icon {
+  width: 42px;
+  height: 42px;
+  margin-right: 8px;
 }

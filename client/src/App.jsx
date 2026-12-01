@@ -17,7 +17,10 @@ function Layout() {
   return (
     <div className="page">
       <header className="topbar">
-        <span className="brand">🎮 Game Stats Tracker</span>
+        <span className="brand">
+          <img className="app-icon" src="/game-stats-icon.png" alt="" />
+          Game Stats Tracker
+        </span>
         <div className="topbar-right">
           <span className="username">{user?.username}</span>
           <button
