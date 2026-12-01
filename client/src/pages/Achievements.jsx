@@ -122,6 +122,41 @@ const BADGES = [
     icon: "⚡",
     description: "Use fewer than 3 guesses in Geodle on one day.",
   },
+  {
+    id: "mapquiz-70",
+    title: "70% accuracy in the World Map Quiz",
+    icon: "70%",
+    percent: true,
+    description: "Score at least 70% in the World Map Quiz on one day.",
+  },
+  {
+    id: "mapquiz-80",
+    title: "80% accuracy in the World Map Quiz",
+    icon: "80%",
+    percent: true,
+    description: "Score at least 80% in the World Map Quiz on one day.",
+  },
+  {
+    id: "mapquiz-90",
+    title: "90% accuracy in the World Map Quiz",
+    icon: "90%",
+    percent: true,
+    description: "Score at least 90% in the World Map Quiz on one day.",
+  },
+  {
+    id: "mapquiz-95",
+    title: "95% accuracy in the World Map Quiz",
+    icon: "95%",
+    percent: true,
+    description: "Score at least 95% in the World Map Quiz on one day.",
+  },
+  {
+    id: "mapquiz-100",
+    title: "100% accuracy in the World Map Quiz",
+    icon: "100%",
+    percent: true,
+    description: "Score 100% in the World Map Quiz on one day.",
+  },
 ];
 
 export default function Achievements() {
@@ -169,7 +204,7 @@ export default function Achievements() {
                 onClick={() => won && setSelected(badge)}
                 aria-label={won ? `${badge.title}, earned badge` : `${badge.title}, not yet earned`}
               >
-                <span className="achievement-icon" aria-hidden="true">{badge.icon}</span>
+                <span className={badge.percent ? "achievement-icon achievement-percent-icon" : "achievement-icon"} aria-hidden="true">{badge.icon}</span>
                 <span className="achievement-name">{badge.title}</span>
               </button>
             );
@@ -180,7 +215,7 @@ export default function Achievements() {
       {selected && (
         <div className="modal-backdrop" role="presentation">
           <div className="highscore-modal achievement-modal" role="dialog" aria-modal="true" aria-labelledby="achievement-title">
-            <div className="achievement-modal-icon" aria-hidden="true">{selected.icon}</div>
+            <div className={selected.percent ? "achievement-modal-icon achievement-percent-icon" : "achievement-modal-icon"} aria-hidden="true">{selected.icon}</div>
             <h2 id="achievement-title">{selected.title}</h2>
             <p>{selected.description}</p>
             <button type="button" className="btn btn-primary highscore-close" onClick={() => setSelected(null)}>

@@ -62,6 +62,21 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "geodle" && entry.score < 3)) {
     won.add("geodle-3");
   }
+  if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 70)) {
+    won.add("mapquiz-70");
+  }
+  if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 80)) {
+    won.add("mapquiz-80");
+  }
+  if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 90)) {
+    won.add("mapquiz-90");
+  }
+  if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 95)) {
+    won.add("mapquiz-95");
+  }
+  if (scores.some((entry) => entry.game === "mapquiz" && entry.score >= 100)) {
+    won.add("mapquiz-100");
+  }
 
   const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
   let longestRun = 0;
