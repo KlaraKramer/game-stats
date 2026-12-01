@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, Outlet, useNavigate, Link } from "react-router
 import { useAuth } from "./AuthContext";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
+import Today from "./pages/Today";
 import GameStats from "./pages/GameStats";
 
 function RequireAuth() {
@@ -12,7 +13,7 @@ function RequireAuth() {
 }
 
 function Layout() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   return (
     <div className="page">
@@ -24,9 +25,14 @@ function Layout() {
           GameStats
         </span>
         <div className="topbar-right">
-          <span className="username">{user?.username}</span>
           <button
-            className="btn btn-ghost"
+            className="topbar-button today-button"
+            onClick={() => navigate("/today")}
+          >
+            Today
+          </button>
+          <button
+            className="topbar-button logout-button"
             onClick={() => {
               logout();
               navigate("/login");
@@ -62,6 +68,7 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Landing />} />
+          <Route path="/today" element={<Today />} />
           <Route path="/game/:gameId" element={<GameStats />} />
         </Route>
       </Route>

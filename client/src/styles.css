@@ -55,6 +55,34 @@ button {
   color: #8b91a5;
 }
 
+.topbar-button {
+  border: 1px solid #b69af3;
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.today-button {
+  background: #7857c7;
+  color: #fff;
+}
+
+.today-button:hover {
+  background: #8a69d6;
+  box-shadow: 0 4px 14px rgba(120, 87, 199, 0.35);
+}
+
+.logout-button {
+  background: transparent;
+  color: #B6CEF8;
+}
+
+.logout-button:hover {
+  background: rgba(182, 154, 243, 0.1);
+}
+
 .page-title {
   margin: 8px 0 20px;
   font-size: 1.6rem;
@@ -537,4 +565,16 @@ input:focus {
 
 .highscore-close {
   min-width: 110px;
+}
+
+.today-complete {
+  text-align: center;
+  padding: 38px 20px;
+}
+
+.today-complete-title {
+  margin: 0 0 8px;
+  color: #e4b6f8;
+  font-size: 1.35rem;
+  font-weight: 800;
 }
