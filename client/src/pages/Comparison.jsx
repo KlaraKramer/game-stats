@@ -175,15 +175,27 @@ export default function Comparison() {
       (gameId) => leftHighscores[gameId] !== undefined || rightHighscores[gameId] !== undefined
     );
 
+    const isWinningScore = (gameId, score, otherScore) => {
+      if (score === undefined) return false;
+      if (otherScore === undefined) return true;
+
+      const game = GAMES[gameId];
+      const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
+      const numericScore = Number(score);
+      const numericOtherScore = Number(otherScore);
+
+      return lowerIsBetter
+        ? numericScore < numericOtherScore
+        : numericScore > numericOtherScore;
+    };
+
     const isTodayWinner = (gameId, side) => {
       const leftScore = leftScores[gameId];
       const rightScore = rightScores[gameId];
       const score = side === "left" ? leftScore : rightScore;
       const otherScore = side === "left" ? rightScore : leftScore;
 
-      if (score === undefined) return false;
-      if (otherScore === undefined) return true;
-      return Number(score) > Number(otherScore);
+      return isWinningScore(gameId, score, otherScore);
     };
 
     const isHighscoreWinner = (gameId, side) => {
@@ -194,7 +206,8 @@ export default function Comparison() {
 
       if (!entry) return false;
       if (!otherEntry) return true;
-      return Number(entry.score) > Number(otherEntry.score);
+
+      return isWinningScore(gameId, entry.score, otherEntry.score);
     };
 
     return (
