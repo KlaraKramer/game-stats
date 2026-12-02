@@ -658,7 +658,7 @@ input:focus {
 .achievement-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 8px;
 }
 
 .achievement-badge {
@@ -668,9 +668,9 @@ input:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 18px;
-  border-radius: 16px;
+  gap: 8px;
+  padding: 8px 4px;
+  border-radius: 12px;
   font-weight: 800;
   text-align: center;
 }
@@ -757,16 +757,161 @@ input:focus {
   text-transform: uppercase;
 }
 
+/* Comparison */
+.comparison-invite-modal p {
+  margin: 0;
+  color: #c6cbd8;
+}
+
+.comparison-invite-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.comparison-invite-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.comparison-accept {
+  background: #23a55a;
+}
+
+.comparison-accept:hover {
+  background: #2ebd69;
+}
+
+.comparison-reject {
+  background: #d83a52;
+}
+
+.comparison-reject:hover {
+  background: #ef4d65;
+}
+
+.comparison-notice {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  z-index: 900;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  border: 1px solid #3a3b70;
+  border-radius: 10px;
+  padding: 10px 12px 10px 16px;
+  background: #212065;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.comparison-notice button {
+  border: none;
+  background: transparent;
+  color: #c6cbd8;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.comparison-page {
+  width: 100%;
+}
+
+.comparison-form {
+  max-width: 420px;
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #34384a;
+  border-radius: 14px;
+  background: #212065;
+}
+
+.comparison-form label {
+  color: #c6cbd8;
+  font-weight: 700;
+}
+
+.comparison-form .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.comparison-status {
+  margin-top: 16px;
+  color: #c6cbd8;
+}
+
+.comparison-error {
+  margin-top: 16px;
+  color: #ff8d9d;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.comparison-column {
+  min-height: 420px;
+  border: 1px solid #34384a;
+  border-radius: 14px;
+  background: #212065;
+  overflow: hidden;
+}
+
+.comparison-column h3 {
+  margin: 0;
+  padding: 16px;
+  border-bottom: 1px solid #34384a;
+  text-align: center;
+  color: #e4b6f8;
+  overflow-wrap: anywhere;
+}
+
+.comparison-empty {
+  min-height: 360px;
+}
+
 @media (max-width: 600px) {
-  .achievement-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+  .tile-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
-  .achievement-badge {
-    gap: 8px;
-    padding: 8px 4px;
+  .tile {
+    padding: 16px 12px;
     border-radius: 12px;
+  }
+
+  .tile-emoji {
+    font-size: 1.5rem;
+  }
+
+  .letter-tile {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 1.2rem;
+  }
+
+  .tile-name {
+    font-size: 1rem;
+  }
+
+  .tile-score {
+    font-size: 1.1rem;
+  }
+
+  .tile-unit {
+    font-size: 0.75rem;
   }
 
   .achievement-icon {
@@ -782,5 +927,17 @@ input:focus {
 
   .achievement-name {
     font-size: 0.72rem;
+  }
+
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-column {
+    min-height: 220px;
+  }
+
+  .comparison-empty {
+    min-height: 160px;
   }
 }

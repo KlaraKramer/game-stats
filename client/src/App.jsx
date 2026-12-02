@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, Outlet, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import api from "./api";
 import Login from "./pages/Login";
 import Landing from "./pages/Landing";
 import Today from "./pages/Today";
 import GameStats from "./pages/GameStats";
 import Achievements from "./pages/Achievements";
+import Comparison from "./pages/Comparison";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -15,9 +17,11 @@ function RequireAuth() {
 }
 
 function Layout() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [incomingRequest, setIncomingRequest] = useState(null);
+  const [comparisonNotice, setComparisonNotice] = useState("");
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -30,9 +34,63 @@ function Layout() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+    const eventSource = new EventSource(`${baseURL}/api/comparisons/stream?token=${encodeURIComponent(token)}`);
+
+    eventSource.onmessage = (event) => {
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      if (data.type === "comparison-request") setIncomingRequest(data);
+      if (data.type === "comparison-accepted") {
+        setIncomingRequest(null);
+        navigate(`/compare/${data.invitationId}`, { state: { usernames: data.usernames } });
+      }
+      if (data.type === "comparison-rejected") {
+        setIncomingRequest(null);
+        setComparisonNotice(`${data.recipientName} rejected your comparison request.`);
+      }
+    };
+
+    return () => eventSource.close();
+  }, [navigate]);
+
   const openAchievements = () => {
     setMenuOpen(false);
     navigate("/achievements");
+  };
+
+  const openComparison = () => {
+    setMenuOpen(false);
+    navigate("/compare");
+  };
+
+  const handleAcceptRequest = async () => {
+    if (!incomingRequest) return;
+    try {
+      await api.post(`/api/comparisons/accept/${incomingRequest.invitationId}`);
+      setIncomingRequest(null);
+    } catch (err) {
+      setComparisonNotice(err.response?.data?.error || "Could not accept the request");
+      setIncomingRequest(null);
+    }
+  };
+
+  const handleRejectRequest = async () => {
+    if (!incomingRequest) return;
+    try {
+      await api.post(`/api/comparisons/reject/${incomingRequest.invitationId}`);
+    } catch {
+      // The request will remain removed from this screen even if the server call fails.
+    }
+    setIncomingRequest(null);
   };
 
   return (
@@ -67,6 +125,7 @@ function Layout() {
             {menuOpen && (
               <div className="burger-menu" id="topbar-menu">
                 <button type="button" onClick={openAchievements}>Achievements</button>
+                <button type="button" onClick={openComparison}>Compare to a Friend</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -83,6 +142,24 @@ function Layout() {
         </div>
       </header>
       <main className="content">
+        {incomingRequest && (
+          <div className="modal-backdrop" role="presentation">
+            <div className="highscore-modal comparison-invite-modal" role="dialog" aria-modal="true" aria-labelledby="comparison-invite-title">
+              <h2 id="comparison-invite-title">Comparison Request</h2>
+              <p><strong>{incomingRequest.requesterName}</strong> wants to compare with you.</p>
+              <div className="comparison-invite-actions">
+                <button type="button" className="comparison-accept" onClick={handleAcceptRequest}>Accept</button>
+                <button type="button" className="comparison-reject" onClick={handleRejectRequest}>Reject</button>
+              </div>
+            </div>
+          </div>
+        )}
+        {comparisonNotice && !incomingRequest && (
+          <div className="comparison-notice" role="status">
+            <span>{comparisonNotice}</span>
+            <button type="button" aria-label="Close notice" onClick={() => setComparisonNotice("")}>×</button>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>
@@ -111,6 +188,8 @@ export default function App() {
           <Route path="/today" element={<Today />} />
           <Route path="/achievements" element={<Achievements />} />
           <Route path="/game/:gameId" element={<GameStats />} />
+          <Route path="/compare" element={<Comparison />} />
+          <Route path="/compare/:comparisonId" element={<Comparison />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

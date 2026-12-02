@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const scoreRoutes = require("./routes/scores");
 const achievementRoutes = require("./routes/achievements");
+const comparisonRoutes = require("./routes/comparisons");
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/scores", scoreRoutes);
 app.use("/api/achievements", achievementRoutes);
+app.use("/api/comparisons", comparisonRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
