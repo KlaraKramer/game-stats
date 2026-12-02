@@ -881,6 +881,41 @@ input:focus {
   min-height: 360px;
 }
 
+.comparison-toggle {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 4px;
+  border: 1px solid #34384a;
+  border-radius: 10px;
+  background: #131622;
+}
+
+.comparison-toggle button {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  background: transparent;
+  color: #8b91a5;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comparison-toggle button:hover {
+  color: #B6CEF8;
+}
+
+.comparison-toggle button.active {
+  background: #7857c7;
+  color: #fff;
+}
+
+.comparison-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
 @media (max-width: 600px) {
   .tile-grid {
     grid-template-columns: repeat(2, 1fr);

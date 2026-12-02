@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../AuthContext";
 
@@ -7,11 +7,13 @@ export default function Comparison() {
   const { user } = useAuth();
   const { comparisonId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [waitingName, setWaitingName] = useState("");
   const [usernames, setUsernames] = useState(location.state?.usernames || null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(Boolean(comparisonId));
+  const [comparisonView, setComparisonView] = useState("today");
 
   useEffect(() => {
     if (!comparisonId) return;
@@ -47,7 +49,25 @@ export default function Comparison() {
     return (
       <div className="comparison-page">
         <h2 className="page-title">Comparison</h2>
-        <div className="comparison-grid">
+        <div className="comparison-toggle" role="group" aria-label="Comparison view">
+          <button
+            type="button"
+            className={comparisonView === "today" ? "active" : ""}
+            aria-pressed={comparisonView === "today"}
+            onClick={() => setComparisonView("today")}
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            className={comparisonView === "highscore" ? "active" : ""}
+            aria-pressed={comparisonView === "highscore"}
+            onClick={() => setComparisonView("highscore")}
+          >
+            Highscore
+          </button>
+        </div>
+        <div className="comparison-grid" data-view={comparisonView}>
           <section className="comparison-column">
             <h3>{left}</h3>
             <div className="comparison-empty" />
@@ -56,6 +76,11 @@ export default function Comparison() {
             <h3>{right}</h3>
             <div className="comparison-empty" />
           </section>
+        </div>
+        <div className="comparison-actions">
+          <button type="button" className="btn btn-primary" onClick={() => navigate("/")}>
+            Exit
+          </button>
         </div>
       </div>
     );
