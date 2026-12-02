@@ -916,6 +916,46 @@ input:focus {
   margin-top: 18px;
 }
 
+.comparison-tile-list {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.comparison-tile {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 16px;
+  border: 1px solid #232838;
+  border-top: 3px solid var(--tile-color);
+  border-radius: 14px;
+  background: #212065;
+  color: #B6CEF8;
+}
+
+.comparison-tile-not-played {
+  border: 1px solid #34384a;
+  border-top: 3px solid #34384a;
+  background: #1b1b36;
+  color: #777d91;
+}
+
+.comparison-tile-not-played .tile-name,
+.comparison-tile-not-played .tile-unit,
+.comparison-tile-not-played .tile-emoji,
+.comparison-tile-not-played .letter-tile {
+  filter: grayscale(1);
+  opacity: 0.68;
+}
+
+.comparison-loading {
+  margin: 18px 0;
+  color: #8b91a5;
+  text-align: center;
+}
+
 @media (max-width: 600px) {
   .tile-grid {
     grid-template-columns: repeat(2, 1fr);

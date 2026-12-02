@@ -2,6 +2,7 @@ const router = require("express").Router();
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const User = require("../models/User");
+const Score = require("../models/Score");
 const auth = require("../middleware/auth");
 
 const connections = new Map();
@@ -116,10 +117,35 @@ router.post("/reject/:invitationId", auth, (req, res) => {
   res.json({ rejected: true });
 });
 
-router.get("/:invitationId", auth, (req, res) => {
+router.get("/:invitationId", auth, async (req, res) => {
   const comparison = comparisons.get(req.params.invitationId);
   if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
   res.json(comparison);
+});
+
+router.get("/:invitationId/today", auth, async (req, res) => {
+  const comparison = comparisons.get(req.params.invitationId);
+  if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
+
+  const participants = await User.find({ username: { $in: comparison.usernames } });
+  const participantIds = participants.map((participant) => participant._id.toString());
+  if (!participantIds.includes(req.user._id.toString())) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const scores = await Score.find({
+    user: { $in: participants.map((participant) => participant._id) },
+    date: today,
+  }).lean();
+
+  const scoresByUsername = Object.fromEntries(comparison.usernames.map((username) => [username, {}]));
+  for (const score of scores) {
+    const participant = participants.find((item) => item._id.toString() === score.user.toString());
+    if (participant) scoresByUsername[participant.username][score.game] = score.score;
+  }
+
+  res.json({ date: today, scores: scoresByUsername });
 });
 
 module.exports = router;

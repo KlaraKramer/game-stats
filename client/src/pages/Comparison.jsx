@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
-import { useAuth } from "../AuthContext";
+import { GAMES } from "../games";
+import GameIcon from "../components/GameIcon";
 
 export default function Comparison() {
-  const { user } = useAuth();
   const { comparisonId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [waitingName, setWaitingName] = useState("");
   const [usernames, setUsernames] = useState(location.state?.usernames || null);
+  const [todayScores, setTodayScores] = useState(null);
+  const [todayError, setTodayError] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(Boolean(comparisonId));
   const [comparisonView, setComparisonView] = useState("today");
@@ -27,6 +29,24 @@ export default function Comparison() {
       .catch((err) => setError(err.response?.data?.error || "Comparison not found"))
       .finally(() => setLoading(false));
   }, [comparisonId, location.state]);
+
+  useEffect(() => {
+    if (!comparisonId || !usernames) return;
+
+    let cancelled = false;
+    api
+      .get(`/api/comparisons/${comparisonId}/today`)
+      .then(({ data }) => {
+        if (!cancelled) setTodayScores(data.scores);
+      })
+      .catch((err) => {
+        if (!cancelled) setTodayError(err.response?.data?.error || "Could not load today's scores");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [comparisonId, usernames]);
 
   const sendRequest = async (event) => {
     event.preventDefault();
@@ -46,6 +66,35 @@ export default function Comparison() {
 
     const left = usernames?.[0] || "";
     const right = usernames?.[1] || "";
+    const leftScores = todayScores?.[left] || {};
+    const rightScores = todayScores?.[right] || {};
+    const playedGameIds = Object.keys(GAMES).filter(
+      (gameId) => leftScores[gameId] !== undefined || rightScores[gameId] !== undefined
+    );
+
+    const renderTodayTile = (gameId, scores) => {
+      const game = GAMES[gameId];
+      const score = scores[gameId];
+      if (score === undefined) {
+        return (
+          <div key={gameId} className="comparison-tile comparison-tile-not-played">
+            <GameIcon game={game} />
+            <span className="tile-name">{game.name}</span>
+            <span className="tile-unit">not played yet</span>
+          </div>
+        );
+      }
+      return (
+        <div key={gameId} className="comparison-tile" style={{ "--tile-color": game.color }}>
+          <GameIcon game={game} />
+          <span className="tile-name">{game.name}</span>
+          <span className="tile-score" style={{ color: game.color }}>
+            {score} {game.unit}
+          </span>
+        </div>
+      );
+    };
+
     return (
       <div className="comparison-page">
         <h2 className="page-title">Comparison</h2>
@@ -70,11 +119,39 @@ export default function Comparison() {
         <div className="comparison-grid" data-view={comparisonView}>
           <section className="comparison-column">
             <h3>{left}</h3>
-            <div className="comparison-empty" />
+            {comparisonView === "today" ? (
+              <div className="comparison-tile-list">
+                {todayError ? (
+                  <p className="comparison-loading">{todayError}</p>
+                ) : todayScores === null ? (
+                  <p className="comparison-loading">Loading…</p>
+                ) : playedGameIds.length === 0 ? (
+                  <p className="comparison-loading">No games played today</p>
+                ) : (
+                  playedGameIds.map((gameId) => renderTodayTile(gameId, leftScores))
+                )}
+              </div>
+            ) : (
+              <div className="comparison-empty" />
+            )}
           </section>
           <section className="comparison-column">
             <h3>{right}</h3>
-            <div className="comparison-empty" />
+            {comparisonView === "today" ? (
+              <div className="comparison-tile-list">
+                {todayError ? (
+                  <p className="comparison-loading">{todayError}</p>
+                ) : todayScores === null ? (
+                  <p className="comparison-loading">Loading…</p>
+                ) : playedGameIds.length === 0 ? (
+                  <p className="comparison-loading">No games played today</p>
+                ) : (
+                  playedGameIds.map((gameId) => renderTodayTile(gameId, rightScores))
+                )}
+              </div>
+            ) : (
+              <div className="comparison-empty" />
+            )}
           </section>
         </div>
         <div className="comparison-actions">
