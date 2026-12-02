@@ -115,6 +115,6 @@ export const GAMES = {
     link: "https://accentle.com/modes/daily/",
     color: "#fb7185",
     emoji: "🔊",
-    yMax: 10000,
+    yMax: 25000,
   },
 };

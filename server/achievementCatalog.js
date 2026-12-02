@@ -25,6 +25,7 @@ const BADGES = [
   { id: "georankle-europe-900", title: "900+ points in GeoRankle Europe", icon: "🥇", description: "Score at least 900 points in GeoRankle Europe on one day.", rule: { game: "georankle-europe", op: "gte", value: 900 } },
   { id: "geosize-30", title: "30+ points in GeoSize", icon: "📏", description: "Score at least 30 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 30 } },
   { id: "geosize-40", title: "40+ points in GeoSize", icon: "📐", description: "Score at least 40 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 40 } },
+  { id: "geosize-45", title: "45+ points in GeoSize", icon: "📏", description: "Score at least 45 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 45 } },
   { id: "geodecide-15", title: "15/15 correct in GeoDecide", icon: "✅", description: "Score exactly 15 points in GeoDecide on one day.", rule: { game: "geodecide", op: "eq", value: 15 } },
   { id: "geodle-10", title: "Less than 10 guesses in Geodle", icon: "🔢", description: "Use fewer than 10 guesses in Geodle on one day.", rule: { game: "geodle", op: "lt", value: 10 } },
   { id: "geodle-7", title: "Less than 7 guesses in Geodle", icon: "🎯", description: "Use fewer than 7 guesses in Geodle on one day.", rule: { game: "geodle", op: "lt", value: 7 } },
@@ -36,6 +37,10 @@ const BADGES = [
   { id: "mapquiz-95", title: "95% accuracy in the World Map Quiz", icon: "95%", percent: true, description: "Score at least 95% in the World Map Quiz on one day.", rule: { game: "mapquiz", op: "gte", value: 95 } },
   { id: "mapquiz-100", title: "100% accuracy in the World Map Quiz", icon: "100%", percent: true, description: "Score 100% in the World Map Quiz on one day.", rule: { game: "mapquiz", op: "eq", value: 100 } },
   { id: "accentle-7000", title: "7000+ points in Accentle", icon: "🗣️", description: "Score at least 7000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 7000 } },
+  { id: "accentle-10000", title: "10000+ points in Accentle", icon: "🔊", description: "Score at least 10000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 10000 } },
+  { id: "accentle-15000", title: "15000+ points in Accentle", icon: "📢", description: "Score at least 15000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 15000 } },
+  { id: "accentle-20000", title: "20000+ points in Accentle", icon: "🎙️", description: "Score at least 20000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 20000 } },
+  { id: "accentle-perfect", title: "Perfect score in Accentle", icon: "🏆", description: "Score exactly 25000 points in Accentle on one day.", rule: { game: "accentle", op: "eq", value: 25000 } },
   { id: "chronophoto-4000", title: "4000+ points in ChronoPhoto", icon: "⏱️", description: "Score at least 4000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "gte", value: 4000 } },
   { id: "chronophoto-perfect", title: "Perfect score in ChronoPhoto", icon: "🎯", description: "Score exactly 5000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "eq", value: 5000 } },
   { id: "geopaint-47", title: "47+ points in GeoPaint", icon: "🎨", description: "Score at least 47 points in GeoPaint on one day.", rule: { game: "geopaint", op: "gte", value: 47 } },
@@ -54,11 +59,11 @@ const SECTIONS = [
   { title: "GeoRoute", badgeIds: ["georoute-perfect"] },
   { title: "GeoRankle World", badgeIds: ["georankle-world-500", "georankle-world-600", "georankle-world-700", "georankle-world-800", "georankle-world-900"] },
   { title: "GeoRankle Europe", badgeIds: ["georankle-europe-800", "georankle-europe-900"] },
-  { title: "GeoSize", badgeIds: ["geosize-30", "geosize-40"] },
+  { title: "GeoSize", badgeIds: ["geosize-30", "geosize-40", "geosize-45"] },
   { title: "GeoDecide", badgeIds: ["geodecide-15"] },
   { title: "Geodle", badgeIds: ["geodle-10", "geodle-7", "geodle-5", "geodle-3"] },
   { title: "Geotrivia World Map Quiz", badgeIds: ["mapquiz-70", "mapquiz-80", "mapquiz-90", "mapquiz-95", "mapquiz-100"] },
-  { title: "Accentle", badgeIds: ["accentle-7000"] }
+  { title: "Accentle", badgeIds: ["accentle-7000", "accentle-10000", "accentle-15000", "accentle-20000", "accentle-perfect"] }
 ];
 
 const BADGE_BY_ID = Object.fromEntries(BADGES.map((badge) => [badge.id, badge]));
