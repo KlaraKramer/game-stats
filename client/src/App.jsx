@@ -99,8 +99,8 @@ function Layout() {
         <span className="brand">
           <Link className="brand-home-link" to="/" aria-label="GameStats landing page">
             <img className="app-icon" src="/game-stats-icon.png" alt="" />
+            <span>GameStats</span>
           </Link>
-          GameStats
         </span>
         <div className="topbar-right">
           <button
