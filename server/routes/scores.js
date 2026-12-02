@@ -3,6 +3,7 @@ const Score = require("../models/Score");
 const auth = require("../middleware/auth");
 const { GAMES } = require("../games");
 const { syncAchievements } = require("../achievements");
+const { BADGE_BY_ID } = require("../achievementCatalog");
 
 router.get("/:game", auth, async (req, res) => {
   if (!GAMES[req.params.game]) return res.status(404).json({ error: "Unknown game" });
@@ -33,7 +34,20 @@ router.post("/", auth, async (req, res) => {
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
   const { newlyUnlocked } = await syncAchievements(req.user._id);
-  res.json({ ...entry.toObject(), newlyUnlocked });
+  res.json({
+    ...entry.toObject(),
+    newlyUnlocked,
+    newlyUnlockedBadges: newlyUnlocked
+      .map((id) => BADGE_BY_ID[id])
+      .filter(Boolean)
+      .map(({ id, title, icon, description, percent }) => ({
+        id,
+        title,
+        icon,
+        description,
+        ...(percent ? { percent: true } : {}),
+      })),
+  });
 });
 
 module.exports = router;

@@ -5,45 +5,6 @@ import { GAMES } from "../games";
 import ScoreChart from "../components/ScoreChart";
 import GameIcon from "../components/GameIcon";
 
-const ACHIEVEMENT_BADGES = {
-  "play-each-game": { title: "Play each game once", icon: "🎮" },
-  "7-day-streak": { title: "7-day streak", icon: "🔥" },
-  "30-day-streak": { title: "30-day streak", icon: "🏆" },
-  "chronophoto-3000": { title: "3000+ points in ChronoPhoto", icon: "⏱️" },
-  "chronophoto-4000": { title: "4000+ points in ChronoPhoto", icon: "⏱️" },
-  "chronophoto-perfect": { title: "Perfect score in ChronoPhoto", icon: "🎯" },
-  "geopaint-45": { title: "45+ points in GeoPaint", icon: "🎨" },
-  "geopaint-47": { title: "47+ points in GeoPaint", icon: "🎨" },
-  "geopaint-49": { title: "49+ points in GeoPaint", icon: "🖌️" },
-  "geopaint-perfect": { title: "Perfect score in GeoPaint", icon: "🏆" },
-  "wordle-2-rows": { title: "2+ rows to spare in Wordle", icon: "🟩" },
-  "wordle-3-rows": { title: "3+ rows to spare in Wordle", icon: "🟨" },
-  "wordle-4-rows": { title: "4+ rows to spare in Wordle", icon: "🟦" },
-  "wordle-1-try": { title: "Wordle guessed in 1 try", icon: "🏆" },
-  "extraplot-3000": { title: "3000+ points in Extraplot", icon: "📈" },
-  "extraplot-4000": { title: "4000+ points in Extraplot", icon: "📊" },
-  "extraplot-4500": { title: "4500+ points in Extraplot", icon: "🏆" },
-  "worldwarp-5": { title: "5/5 correct in WorldWarp", icon: "🌐" },
-  "geomoment-40": { title: "40+ points in GeoMoment", icon: "🖼️" },
-  "geomoment-45": { title: "45+ points in GeoMoment", icon: "🌄" },
-  "georoute-perfect": { title: "Perfect route in GeoRoute", icon: "🧭" },
-  "georankle-world-500": { title: "500+ points in GeoRankle World", icon: "🥇" },
-  "georankle-world-600": { title: "600+ points in GeoRankle World", icon: "🥉" },
-  "georankle-world-700": { title: "700+ points in GeoRankle World", icon: "🥈" },
-  "georankle-world-800": { title: "800+ points in GeoRankle World", icon: "🥈" },
-  "georankle-world-900": { title: "900+ points in GeoRankle World", icon: "🥇" },
-  "georankle-europe-800": { title: "800+ points in GeoRankle Europe", icon: "🥈" },
-  "georankle-europe-900": { title: "900+ points in GeoRankle Europe", icon: "🥇" },
-  "geosize-30": { title: "30+ points in GeoSize", icon: "📏" },
-  "geosize-40": { title: "40+ points in GeoSize", icon: "📐" },
-  "geodecide-15": { title: "15/15 correct in GeoDecide", icon: "✅" },
-  "geodle-10": { title: "Less than 10 guesses in Geodle", icon: "🔢" },
-  "geodle-7": { title: "Less than 7 guesses in Geodle", icon: "🎯" },
-  "geodle-5": { title: "Less than 5 guesses in Geodle", icon: "🏹" },
-  "geodle-3": { title: "Less than 3 guesses in Geodle", icon: "⚡" },
-  "accentle-7000": { title: "7000+ points in Accentle", icon: "🗣️" },
-};
-
 const isNewHighscore = (value, priorScores, lowerIsBetter) => {
   if (priorScores.length === 0) return true;
   if (lowerIsBetter) return value < Math.min(...priorScores.map((entry) => entry.score));
@@ -94,9 +55,7 @@ export default function GameStats() {
 
   const saveScore = async (scoreValue, date) => {
     const { data } = await api.post("/api/scores", { game: gameId, score: scoreValue, date });
-    const newlyUnlocked = (data.newlyUnlocked || [])
-      .map((id) => ACHIEVEMENT_BADGES[id])
-      .filter(Boolean);
+    const newlyUnlocked = (data.newlyUnlockedBadges || []).filter(Boolean);
     if (newlyUnlocked.length > 0) {
       setUnlockedAchievements((current) => [...current, ...newlyUnlocked]);
     }
