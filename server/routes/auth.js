@@ -4,7 +4,11 @@ const User = require("../models/User");
 const auth = require("../middleware/auth");
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-const publicUser = (u) => ({ id: u._id.toString(), username: u.username });
+const publicUser = (u) => ({
+  id: u._id.toString(),
+  username: u.username,
+  createdAt: u.createdAt || null,
+});
 
 router.post("/signup", async (req, res) => {
   try {
