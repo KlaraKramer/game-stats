@@ -40,6 +40,13 @@ async function syncAchievements(userId) {
       if (Object.keys(GAMES).every((game) => playedGames.has(game))) won.add(badge.id);
     } else if (badge.rule.type === "streak") {
       if (longestRun >= badge.rule.value) won.add(badge.id);
+    } else if (badge.rule.type === "calendar-date") {
+      if (scores.some((entry) => {
+        const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(entry.date);
+        return match
+          && Number(match[1]) === badge.rule.month
+          && Number(match[2]) === badge.rule.day;
+      })) won.add(badge.id);
     } else if (scores.some((entry) => matchesRule(entry, badge.rule))) {
       won.add(badge.id);
     }

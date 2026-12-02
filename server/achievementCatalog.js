@@ -1,5 +1,9 @@
 const BADGES = [
   { id: "play-each-game", title: "Play each game once", icon: "🎮", description: "Enter a score in every game at least once.", rule: { type: "play-all-games" } },
+  { id: "christmas-eve", title: "Played on Christmas Eve", icon: "🎄", description: "Enter a game score on December 24.", rule: { type: "calendar-date", month: 12, day: 24 } },
+  { id: "christmas-day", title: "Played on Christmas Day", icon: "🎁", description: "Enter a game score on December 25.", rule: { type: "calendar-date", month: 12, day: 25 } },
+  { id: "new-years-eve", title: "Played on New Year's Eve", icon: "🥂", description: "Enter a game score on December 31.", rule: { type: "calendar-date", month: 12, day: 31 } },
+  { id: "new-years-day", title: "Played on New Year's Day", icon: "🎆", description: "Enter a game score on January 1.", rule: { type: "calendar-date", month: 1, day: 1 } },
   { id: "7-day-streak", title: "7-day streak", icon: "🔥", description: "Enter game scores on 7 consecutive days across any of the games.", rule: { type: "streak", value: 7 } },
   { id: "30-day-streak", title: "30-day streak", icon: "🏆", description: "Enter game scores on 30 consecutive days across any of the games.", rule: { type: "streak", value: 30 } },
   { id: "chronophoto-3000", title: "3000+ points in ChronoPhoto", icon: "⏱️", description: "Score at least 3000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "gte", value: 3000 } },
@@ -49,7 +53,7 @@ const BADGES = [
 ];
 
 const SECTIONS = [
-  { title: "General", badgeIds: ["7-day-streak", "30-day-streak", "play-each-game"] },
+  { title: "General", badgeIds: ["7-day-streak", "30-day-streak", "play-each-game", "christmas-eve", "christmas-day", "new-years-eve", "new-years-day"] },
   { title: "GeoPaint", badgeIds: ["geopaint-45", "geopaint-47", "geopaint-49", "geopaint-perfect"] },
   { title: "ChronoPhoto", badgeIds: ["chronophoto-3000", "chronophoto-4000", "chronophoto-perfect"] },
   { title: "Wordle", badgeIds: ["wordle-2-rows", "wordle-3-rows", "wordle-4-rows", "wordle-1-try"] },
