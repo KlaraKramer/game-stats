@@ -982,6 +982,13 @@ input:focus {
   color: #B6CEF8;
 }
 
+.comparison-tile-winner {
+  border-color: var(--tile-color);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--tile-color) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--tile-color) 24%, transparent);
+}
+
 .comparison-tile-not-played {
   border: 1px solid #34384a;
   border-top: 3px solid #34384a;
