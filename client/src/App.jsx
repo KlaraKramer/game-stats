@@ -8,6 +8,7 @@ import Today from "./pages/Today";
 import GameStats from "./pages/GameStats";
 import Achievements from "./pages/Achievements";
 import Comparison from "./pages/Comparison";
+import Profile from "./pages/Profile";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -17,7 +18,6 @@ function RequireAuth() {
 }
 
 function Layout() {
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [incomingRequest, setIncomingRequest] = useState(null);
@@ -70,6 +70,11 @@ function Layout() {
   const openComparison = () => {
     setMenuOpen(false);
     navigate("/compare");
+  };
+
+  const openProfile = () => {
+    setMenuOpen(false);
+    navigate("/profile");
   };
 
   const handleAcceptRequest = async () => {
@@ -130,11 +135,10 @@ function Layout() {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    logout();
-                    navigate("/login");
+                    navigate("/profile");
                   }}
                 >
-                  Log out
+                  Profile
                 </button>
               </div>
             )}
@@ -190,6 +194,7 @@ export default function App() {
           <Route path="/game/:gameId" element={<GameStats />} />
           <Route path="/compare" element={<Comparison />} />
           <Route path="/compare/:comparisonId" element={<Comparison />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

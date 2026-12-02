@@ -1011,92 +1011,29 @@ input:focus {
   text-align: center;
 }
 
-@media (max-width: 600px) {
-  .tile-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
+.profile-page {
+  min-height: calc(100vh - 145px);
+  display: flex;
+  flex-direction: column;
+}
 
-  .tile {
-    padding: 16px 12px;
-    border-radius: 12px;
-  }
+.profile-greeting {
+  margin: 8px 0 20px;
+  font-size: 1.6rem;
+}
 
-  .tile-emoji {
-    font-size: 1.5rem;
-  }
+.profile-logout-button {
+  width: 100%;
+  margin-top: auto;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 16px;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
 
-  .letter-tile {
-    width: 2.1rem;
-    height: 2.1rem;
-    font-size: 1.2rem;
-  }
-
-  .tile-name {
-    font-size: 1rem;
-  }
-
-  .tile-score {
-    font-size: 1.1rem;
-  }
-
-  .tile-unit {
-    font-size: 0.75rem;
-  }
-
-  .achievement-icon {
-    font-size: 2rem;
-  }
-
-  .achievement-percent-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-  }
-
-  .achievement-name {
-    font-size: 0.72rem;
-  }
-
-  .comparison-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .comparison-column {
-    min-height: 220px;
-  }
-
-  .comparison-column h3 {
-    padding: 10px 6px;
-    font-size: 0.95rem;
-  }
-
-  .comparison-tile-list {
-    gap: 8px;
-    padding: 6px;
-  }
-
-  .comparison-tile {
-    min-height: 112px;
-    gap: 4px;
-    padding: 10px 8px;
-  }
-
-  .comparison-tile .tile-name {
-    font-size: 0.95rem;
-  }
-
-  .comparison-tile .tile-score {
-    font-size: 1rem;
-  }
-
-  .comparison-tile .tile-unit {
-    font-size: 0.72rem;
-  }
-
-  .comparison-empty {
-    min-height: 160px;
-  }
+.profile-logout-button:hover {
+  background: #ef4444;
 }
