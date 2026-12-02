@@ -148,4 +148,39 @@ router.get("/:invitationId/today", auth, async (req, res) => {
   res.json({ date: today, scores: scoresByUsername });
 });
 
+router.get("/:invitationId/highscores", auth, async (req, res) => {
+  const comparison = comparisons.get(req.params.invitationId);
+  if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
+
+  const participants = await User.find({ username: { $in: comparison.usernames } });
+  const participantIds = participants.map((participant) => participant._id.toString());
+  if (!participantIds.includes(req.user._id.toString())) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+
+  const scores = await Score.find({
+    user: { $in: participants.map((participant) => participant._id) },
+  }).sort({ date: 1 }).lean();
+
+  const GAMES = {
+    georoute: { lowerIsBetter: true },
+    geodle: { lowerIsBetter: true },
+  };
+  const highscoresByUsername = Object.fromEntries(comparison.usernames.map((username) => [username, {}]));
+
+  for (const score of scores) {
+    const participant = participants.find((item) => item._id.toString() === score.user.toString());
+    if (!participant) continue;
+
+    const userScores = highscoresByUsername[participant.username];
+    const current = userScores[score.game];
+    const lowerIsBetter = GAMES[score.game]?.lowerIsBetter === true;
+    if (!current || (lowerIsBetter ? score.score < current.score : score.score > current.score)) {
+      userScores[score.game] = { score: score.score, date: score.date };
+    }
+  }
+
+  res.json({ highscores: highscoresByUsername });
+});
+
 module.exports = router;

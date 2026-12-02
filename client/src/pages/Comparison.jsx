@@ -13,6 +13,8 @@ export default function Comparison() {
   const [usernames, setUsernames] = useState(location.state?.usernames || null);
   const [todayScores, setTodayScores] = useState(null);
   const [todayError, setTodayError] = useState("");
+  const [highscores, setHighscores] = useState(null);
+  const [highscoreError, setHighscoreError] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(Boolean(comparisonId));
   const [comparisonView, setComparisonView] = useState("today");
@@ -48,6 +50,24 @@ export default function Comparison() {
     };
   }, [comparisonId, usernames]);
 
+  useEffect(() => {
+    if (!comparisonId || !usernames) return;
+
+    let cancelled = false;
+    api
+      .get(`/api/comparisons/${comparisonId}/highscores`)
+      .then(({ data }) => {
+        if (!cancelled) setHighscores(data.highscores);
+      })
+      .catch((err) => {
+        if (!cancelled) setHighscoreError(err.response?.data?.error || "Could not load highscores");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [comparisonId, usernames]);
+
   const sendRequest = async (event) => {
     event.preventDefault();
     setError("");
@@ -60,6 +80,61 @@ export default function Comparison() {
     }
   };
 
+  const renderTodayTile = (gameId, scores) => {
+    const game = GAMES[gameId];
+    const score = scores[gameId];
+    if (score === undefined) {
+      return (
+        <div key={gameId} className="comparison-tile comparison-tile-not-played">
+          <GameIcon game={game} />
+          <span className="tile-name">{game.name}</span>
+          <span className="tile-unit">not played yet</span>
+        </div>
+      );
+    }
+    return (
+      <div key={gameId} className="comparison-tile" style={{ "--tile-color": game.color }}>
+        <GameIcon game={game} />
+        <span className="tile-name">{game.name}</span>
+        <span className="tile-score" style={{ color: game.color }}>
+          {score} {game.unit}
+        </span>
+      </div>
+    );
+  };
+
+  const renderHighscoreTile = (gameId, scores) => {
+    const game = GAMES[gameId];
+    const entry = scores[gameId];
+    if (!entry) {
+      return (
+        <div key={gameId} className="comparison-tile comparison-tile-not-played">
+          <GameIcon game={game} />
+          <span className="tile-name">{game.name}</span>
+          <span className="tile-unit">not played yet</span>
+        </div>
+      );
+    }
+
+    const formatDate = (date) =>
+      new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+
+    return (
+      <div key={gameId} className="comparison-tile" style={{ "--tile-color": game.color }}>
+        <GameIcon game={game} />
+        <span className="tile-name">{game.name}</span>
+        <span className="tile-score" style={{ color: game.color }}>
+          {entry.score} {game.unit}
+        </span>
+        <span className="tile-unit">Achieved {formatDate(entry.date)}</span>
+      </div>
+    );
+  };
+
   if (comparisonId) {
     if (loading) return <p className="muted">Loading comparison…</p>;
     if (error) return <p className="comparison-error">{error}</p>;
@@ -68,32 +143,14 @@ export default function Comparison() {
     const right = usernames?.[1] || "";
     const leftScores = todayScores?.[left] || {};
     const rightScores = todayScores?.[right] || {};
+    const leftHighscores = highscores?.[left] || {};
+    const rightHighscores = highscores?.[right] || {};
     const playedGameIds = Object.keys(GAMES).filter(
       (gameId) => leftScores[gameId] !== undefined || rightScores[gameId] !== undefined
     );
-
-    const renderTodayTile = (gameId, scores) => {
-      const game = GAMES[gameId];
-      const score = scores[gameId];
-      if (score === undefined) {
-        return (
-          <div key={gameId} className="comparison-tile comparison-tile-not-played">
-            <GameIcon game={game} />
-            <span className="tile-name">{game.name}</span>
-            <span className="tile-unit">not played yet</span>
-          </div>
-        );
-      }
-      return (
-        <div key={gameId} className="comparison-tile" style={{ "--tile-color": game.color }}>
-          <GameIcon game={game} />
-          <span className="tile-name">{game.name}</span>
-          <span className="tile-score" style={{ color: game.color }}>
-            {score} {game.unit}
-          </span>
-        </div>
-      );
-    };
+    const highscoreGameIds = Object.keys(GAMES).filter(
+      (gameId) => leftHighscores[gameId] !== undefined || rightHighscores[gameId] !== undefined
+    );
 
     return (
       <div className="comparison-page">
@@ -132,7 +189,17 @@ export default function Comparison() {
                 )}
               </div>
             ) : (
-              <div className="comparison-empty" />
+              <div className="comparison-tile-list">
+                {highscoreError ? (
+                  <p className="comparison-loading">{highscoreError}</p>
+                ) : highscores === null ? (
+                  <p className="comparison-loading">Loading…</p>
+                ) : highscoreGameIds.length === 0 ? (
+                  <p className="comparison-loading">No highscores found</p>
+                ) : (
+                  highscoreGameIds.map((gameId) => renderHighscoreTile(gameId, leftHighscores))
+                )}
+              </div>
             )}
           </section>
           <section className="comparison-column">
@@ -150,7 +217,17 @@ export default function Comparison() {
                 )}
               </div>
             ) : (
-              <div className="comparison-empty" />
+              <div className="comparison-tile-list">
+                {highscoreError ? (
+                  <p className="comparison-loading">{highscoreError}</p>
+                ) : highscores === null ? (
+                  <p className="comparison-loading">Loading…</p>
+                ) : highscoreGameIds.length === 0 ? (
+                  <p className="comparison-loading">No highscores found</p>
+                ) : (
+                  highscoreGameIds.map((gameId) => renderHighscoreTile(gameId, rightHighscores))
+                )}
+              </div>
             )}
           </section>
         </div>
