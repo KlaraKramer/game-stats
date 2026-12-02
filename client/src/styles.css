@@ -985,8 +985,9 @@ input:focus {
 .comparison-tile-winner {
   border-color: var(--tile-color);
   box-shadow:
-    0 0 12px color-mix(in srgb, var(--tile-color) 55%, transparent),
-    0 0 24px color-mix(in srgb, var(--tile-color) 24%, transparent);
+    0 0 16px color-mix(in srgb, var(--tile-color) 75%, transparent),
+    0 0 32px color-mix(in srgb, var(--tile-color) 42%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--tile-color) 12%, transparent);
 }
 
 .comparison-tile-not-played {

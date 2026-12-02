@@ -3,8 +3,10 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import { GAMES } from "../games";
 import GameIcon from "../components/GameIcon";
+import { useAuth } from "../AuthContext";
 
 export default function Comparison() {
+  const { user } = useAuth();
   const { comparisonId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -147,8 +149,21 @@ export default function Comparison() {
     if (loading) return <p className="muted">Loading comparison…</p>;
     if (error) return <p className="comparison-error">{error}</p>;
 
-    const left = usernames?.[0] || "";
-    const right = usernames?.[1] || "";
+    const [left, right] = (() => {
+      const first = usernames?.[0] || "";
+      const second = usernames?.[1] || "";
+      const loggedInName = user?.username || "";
+
+      if (!loggedInName) return [first, second];
+
+      const firstMatches = first.toLowerCase() === loggedInName.toLowerCase();
+      const secondMatches = second.toLowerCase() === loggedInName.toLowerCase();
+
+      if (firstMatches) return [first, second];
+      if (secondMatches) return [second, first];
+      return [first, second];
+    })();
+
     const leftScores = todayScores?.[left] || {};
     const rightScores = todayScores?.[right] || {};
     const leftHighscores = highscores?.[left] || {};
