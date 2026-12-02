@@ -71,8 +71,23 @@ async function syncAchievements(userId) {
   if (scores.some((entry) => entry.game === "georankle" && entry.score >= 500)) {
     won.add("georankle-world-500");
   }
+  if (scores.some((entry) => entry.game === "georankle" && entry.score >= 600)) {
+    won.add("georankle-world-600");
+  }
+  if (scores.some((entry) => entry.game === "georankle" && entry.score >= 700)) {
+    won.add("georankle-world-700");
+  }
+  if (scores.some((entry) => entry.game === "georankle" && entry.score >= 800)) {
+    won.add("georankle-world-800");
+  }
+  if (scores.some((entry) => entry.game === "georankle" && entry.score >= 900)) {
+    won.add("georankle-world-900");
+  }
   if (scores.some((entry) => entry.game === "georankle-europe" && entry.score >= 800)) {
     won.add("georankle-europe-800");
+  }
+  if (scores.some((entry) => entry.game === "georankle-europe" && entry.score >= 900)) {
+    won.add("georankle-europe-900");
   }
   if (scores.some((entry) => entry.game === "geosize" && entry.score >= 30)) {
     won.add("geosize-30");

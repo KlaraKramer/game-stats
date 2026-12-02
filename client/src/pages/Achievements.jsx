@@ -111,10 +111,40 @@ const BADGES = [
     description: "Score at least 500 points in GeoRankle World on one day.",
   },
   {
+    id: "georankle-world-600",
+    title: "600+ points in GeoRankle World",
+    icon: "🥉",
+    description: "Score at least 600 points in GeoRankle World on one day.",
+  },
+  {
+    id: "georankle-world-700",
+    title: "700+ points in GeoRankle World",
+    icon: "🥈",
+    description: "Score at least 700 points in GeoRankle World on one day.",
+  },
+  {
+    id: "georankle-world-800",
+    title: "800+ points in GeoRankle World",
+    icon: "🥈",
+    description: "Score at least 800 points in GeoRankle World on one day.",
+  },
+  {
+    id: "georankle-world-900",
+    title: "900+ points in GeoRankle World",
+    icon: "🥇",
+    description: "Score at least 900 points in GeoRankle World on one day.",
+  },
+  {
     id: "georankle-europe-800",
     title: "800+ points in GeoRankle Europe",
     icon: "🥈",
     description: "Score at least 800 points in GeoRankle Europe on one day.",
+  },
+  {
+    id: "georankle-europe-900",
+    title: "900+ points in GeoRankle Europe",
+    icon: "🥇",
+    description: "Score at least 900 points in GeoRankle Europe on one day.",
   },
   {
     id: "geosize-30",
@@ -266,11 +296,11 @@ const SECTIONS = [
   },
   {
     title: "GeoRankle World",
-    badgeIds: ["georankle-world-500"],
+    badgeIds: ["georankle-world-500", "georankle-world-600", "georankle-world-700", "georankle-world-800", "georankle-world-900"],
   },
   {
     title: "GeoRankle Europe",
-    badgeIds: ["georankle-europe-800"],
+    badgeIds: ["georankle-europe-800", "georankle-europe-900"],
   },
   {
     title: "GeoSize",
