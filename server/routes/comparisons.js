@@ -9,7 +9,21 @@ const auth = require("../middleware/auth");
 
 const connections = new Map();
 const visibleSessions = new Map();
-const comparisons = new Map();
+
+async function findAcceptedComparison(invitationId) {
+  const invitation = await ComparisonInvitation.findOne({
+    id: invitationId,
+    status: "accepted",
+    expiresAt: { $gt: new Date() },
+  }).select("id requester recipient requesterName recipientName");
+  if (!invitation) return null;
+  return {
+    id: invitation.id,
+    requesterId: invitation.requester.toString(),
+    recipientId: invitation.recipient.toString(),
+    usernames: [invitation.requesterName, invitation.recipientName],
+  };
+}
 
 function sendToUser(userId, event) {
   const responses = connections.get(userId);
@@ -121,6 +135,24 @@ router.post("/request", auth, async (req, res) => {
   res.status(201).json({ invitationId, recipientName: recipient.username });
 });
 
+router.get("/status/:invitationId", auth, async (req, res) => {
+  const invitation = await ComparisonInvitation.findOne({ id: req.params.invitationId });
+  if (!invitation || invitation.requester.toString() !== req.user._id.toString()) {
+    return res.status(404).json({ error: "Invitation not found" });
+  }
+  if (invitation.expiresAt <= new Date() && invitation.status === "pending") {
+    return res.json({ status: "expired" });
+  }
+  res.json({
+    status: invitation.status,
+    invitationId: invitation.id,
+    usernames: invitation.status === "accepted"
+      ? [invitation.requesterName, invitation.recipientName]
+      : undefined,
+    recipientName: invitation.recipientName,
+  });
+});
+
 router.get("/pending/:invitationId", auth, async (req, res) => {
   const invitation = await ComparisonInvitation.findOne({
     id: req.params.invitationId,
@@ -147,10 +179,6 @@ router.post("/accept/:invitationId", auth, async (req, res) => {
   );
   if (!acceptedInvitation) return res.status(404).json({ error: "Invitation not found or expired" });
 
-  comparisons.set(acceptedInvitation.id, {
-    id: acceptedInvitation.id,
-    usernames: [acceptedInvitation.requesterName, acceptedInvitation.recipientName],
-  });
   const event = {
     type: "comparison-accepted",
     invitationId: acceptedInvitation.id,
@@ -159,7 +187,6 @@ router.post("/accept/:invitationId", auth, async (req, res) => {
   sendToUser(acceptedInvitation.requester.toString(), event);
   sendToUser(acceptedInvitation.recipient.toString(), event);
 
-  setTimeout(() => comparisons.delete(acceptedInvitation.id), 60 * 60 * 1000);
   res.json(event);
 });
 
@@ -187,14 +214,20 @@ router.post("/reject/:invitationId", auth, async (req, res) => {
 });
 
 router.get("/:invitationId", auth, async (req, res) => {
-  const comparison = comparisons.get(req.params.invitationId);
+  const comparison = await findAcceptedComparison(req.params.invitationId);
   if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
-  res.json(comparison);
+  if (![comparison.requesterId, comparison.recipientId].includes(req.user._id.toString())) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+  res.json({ id: comparison.id, usernames: comparison.usernames });
 });
 
 router.get("/:invitationId/today", auth, async (req, res) => {
-  const comparison = comparisons.get(req.params.invitationId);
+  const comparison = await findAcceptedComparison(req.params.invitationId);
   if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
+  if (![comparison.requesterId, comparison.recipientId].includes(req.user._id.toString())) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
 
   const participants = await User.find({ username: { $in: comparison.usernames } });
   const participantIds = participants.map((participant) => participant._id.toString());
@@ -223,8 +256,11 @@ router.get("/:invitationId/today", auth, async (req, res) => {
 });
 
 router.get("/:invitationId/highscores", auth, async (req, res) => {
-  const comparison = comparisons.get(req.params.invitationId);
+  const comparison = await findAcceptedComparison(req.params.invitationId);
   if (!comparison) return res.status(404).json({ error: "Comparison not found or expired" });
+  if (![comparison.requesterId, comparison.recipientId].includes(req.user._id.toString())) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
 
   const participants = await User.find({ username: { $in: comparison.usernames } });
   const participantIds = participants.map((participant) => participant._id.toString());

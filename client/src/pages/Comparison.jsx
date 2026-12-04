@@ -12,6 +12,7 @@ export default function Comparison() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [waitingName, setWaitingName] = useState("");
+  const [waitingInvitationId, setWaitingInvitationId] = useState(null);
   const [usernames, setUsernames] = useState(location.state?.usernames || null);
   const [todayScores, setTodayScores] = useState(null);
   const [todayError, setTodayError] = useState("");
@@ -33,6 +34,38 @@ export default function Comparison() {
       .catch((err) => setError(err.response?.data?.error || "Comparison not found"))
       .finally(() => setLoading(false));
   }, [comparisonId, location.state]);
+
+  useEffect(() => {
+    if (!waitingInvitationId) return;
+
+    let cancelled = false;
+    let timeoutId;
+    const checkInvitationStatus = async () => {
+      try {
+        const { data } = await api.get(`/api/comparisons/status/${waitingInvitationId}`);
+        if (cancelled) return;
+        if (data.status === "accepted") {
+          navigate(`/compare/${data.invitationId}`, { state: { usernames: data.usernames }, replace: true });
+          return;
+        }
+        if (data.status === "rejected" || data.status === "expired") {
+          setWaitingInvitationId(null);
+          setWaitingName("");
+          setError(data.status === "rejected" ? `${data.recipientName} rejected your comparison request.` : "Comparison request expired.");
+          return;
+        }
+      } catch {
+        if (cancelled) return;
+      }
+      if (!cancelled) timeoutId = setTimeout(checkInvitationStatus, 3000);
+    };
+
+    timeoutId = setTimeout(checkInvitationStatus, 3000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [waitingInvitationId, navigate]);
 
   useEffect(() => {
     if (!comparisonId || !usernames) return;
@@ -77,6 +110,7 @@ export default function Comparison() {
     try {
       const { data } = await api.post("/api/comparisons/request", { username });
       setWaitingName(data.recipientName);
+      setWaitingInvitationId(data.invitationId);
     } catch (err) {
       setError(err.response?.data?.error || "Could not send request");
     }
