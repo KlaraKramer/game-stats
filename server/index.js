@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const scoreRoutes = require("./routes/scores");
 const achievementRoutes = require("./routes/achievements");
 const comparisonRoutes = require("./routes/comparisons");
+const pushRoutes = require("./routes/push");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/scores", scoreRoutes);
 app.use("/api/achievements", achievementRoutes);
 app.use("/api/comparisons", comparisonRoutes);
+app.use("/api/push", pushRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);

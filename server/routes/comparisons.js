@@ -3,10 +3,12 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const User = require("../models/User");
 const Score = require("../models/Score");
+const ComparisonInvitation = require("../models/ComparisonInvitation");
+const { sendPushToUser } = require("../push");
 const auth = require("../middleware/auth");
 
 const connections = new Map();
-const invitations = new Map();
+const visibleSessions = new Map();
 const comparisons = new Map();
 
 function sendToUser(userId, event) {
@@ -34,9 +36,15 @@ router.get("/stream", async (req, res) => {
     res.flushHeaders();
 
     const userId = user._id.toString();
+    const sessionId = String(req.query.sessionId || "");
     const existing = connections.get(userId) || new Set();
     existing.add(res);
     connections.set(userId, existing);
+    if (sessionId) {
+      const sessions = visibleSessions.get(userId) || new Map();
+      sessions.set(sessionId, { visible: req.query.visible === "true", response: res });
+      visibleSessions.set(userId, sessions);
+    }
 
     res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
     const heartbeat = setInterval(() => res.write(": heartbeat\n\n"), 25000);
@@ -45,10 +53,28 @@ router.get("/stream", async (req, res) => {
       clearInterval(heartbeat);
       existing.delete(res);
       if (existing.size === 0) connections.delete(userId);
+      if (sessionId) {
+        const sessions = visibleSessions.get(userId);
+        if (sessions?.get(sessionId)?.response === res) sessions.delete(sessionId);
+        if (sessions?.size === 0) visibleSessions.delete(userId);
+      }
     });
   } catch {
     res.status(401).end();
   }
+});
+
+router.post("/presence", auth, (req, res) => {
+  const { sessionId, visible } = req.body;
+  if (typeof sessionId !== "string" || !/^[a-z0-9-]{8,64}$/i.test(sessionId) || typeof visible !== "boolean") {
+    return res.status(400).json({ error: "Invalid presence update" });
+  }
+  const userId = req.user._id.toString();
+  const sessions = visibleSessions.get(userId) || new Map();
+  const currentSession = sessions.get(sessionId);
+  sessions.set(sessionId, { visible, response: currentSession?.response });
+  visibleSessions.set(userId, sessions);
+  res.status(204).end();
 });
 
 router.post("/request", auth, async (req, res) => {
@@ -63,57 +89,100 @@ router.post("/request", auth, async (req, res) => {
   if (requesterId === recipientId) return res.status(400).json({ error: "You cannot compare with yourself" });
 
   const invitationId = crypto.randomBytes(12).toString("hex");
-  const invitation = {
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  await ComparisonInvitation.create({
     id: invitationId,
-    requesterId,
-    recipientId,
+    requester: req.user._id,
+    recipient: recipient._id,
     requesterName: req.user.username,
     recipientName: recipient.username,
-  };
-  invitations.set(invitationId, invitation);
+    expiresAt,
+  });
 
-  sendToUser(recipientId, {
+  const event = {
     type: "comparison-request",
     invitationId,
     requesterName: req.user.username,
-  });
+  };
+  const recipientIsVisible = Boolean(connections.get(recipientId)?.size)
+    && [...(visibleSessions.get(recipientId)?.values() || [])].some((session) => session.visible);
+  if (recipientIsVisible) {
+    sendToUser(recipientId, event);
+  } else {
+    try {
+      await sendPushToUser(recipientId, event);
+    } catch (error) {
+      await ComparisonInvitation.deleteOne({ id: invitationId, status: "pending" });
+      console.error("Could not send comparison push notification:", error);
+      return res.status(503).json({ error: "Could not send push notification. Please try again later." });
+    }
+  }
 
   res.status(201).json({ invitationId, recipientName: recipient.username });
 });
 
-router.post("/accept/:invitationId", auth, (req, res) => {
-  const invitation = invitations.get(req.params.invitationId);
+router.get("/pending/:invitationId", auth, async (req, res) => {
+  const invitation = await ComparisonInvitation.findOne({
+    id: req.params.invitationId,
+    recipient: req.user._id,
+    status: "pending",
+    expiresAt: { $gt: new Date() },
+  }).select("id requesterName");
   if (!invitation) return res.status(404).json({ error: "Invitation not found or expired" });
-  if (invitation.recipientId !== req.user._id.toString()) return res.status(403).json({ error: "Not authorized" });
+  res.json({ invitationId: invitation.id, requesterName: invitation.requesterName });
+});
 
-  comparisons.set(invitation.id, {
-    id: invitation.id,
-    usernames: [invitation.requesterName, invitation.recipientName],
+router.post("/accept/:invitationId", auth, async (req, res) => {
+  const invitation = await ComparisonInvitation.findOne({ id: req.params.invitationId });
+  if (!invitation || invitation.status !== "pending" || invitation.expiresAt <= new Date()) {
+    return res.status(404).json({ error: "Invitation not found or expired" });
+  }
+  if (invitation.recipient.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+  const acceptedInvitation = await ComparisonInvitation.findOneAndUpdate(
+    { _id: invitation._id, status: "pending", expiresAt: { $gt: new Date() } },
+    { $set: { status: "accepted" } },
+    { new: true }
+  );
+  if (!acceptedInvitation) return res.status(404).json({ error: "Invitation not found or expired" });
+
+  comparisons.set(acceptedInvitation.id, {
+    id: acceptedInvitation.id,
+    usernames: [acceptedInvitation.requesterName, acceptedInvitation.recipientName],
   });
   const event = {
     type: "comparison-accepted",
-    invitationId: invitation.id,
-    usernames: [invitation.requesterName, invitation.recipientName],
+    invitationId: acceptedInvitation.id,
+    usernames: [acceptedInvitation.requesterName, acceptedInvitation.recipientName],
   };
-  sendToUser(invitation.requesterId, event);
-  sendToUser(invitation.recipientId, event);
-  invitations.delete(invitation.id);
+  sendToUser(acceptedInvitation.requester.toString(), event);
+  sendToUser(acceptedInvitation.recipient.toString(), event);
 
-  setTimeout(() => comparisons.delete(invitation.id), 60 * 60 * 1000);
+  setTimeout(() => comparisons.delete(acceptedInvitation.id), 60 * 60 * 1000);
   res.json(event);
 });
 
-router.post("/reject/:invitationId", auth, (req, res) => {
-  const invitation = invitations.get(req.params.invitationId);
-  if (!invitation) return res.status(404).json({ error: "Invitation not found or expired" });
-  if (invitation.recipientId !== req.user._id.toString()) return res.status(403).json({ error: "Not authorized" });
+router.post("/reject/:invitationId", auth, async (req, res) => {
+  const invitation = await ComparisonInvitation.findOne({ id: req.params.invitationId });
+  if (!invitation || invitation.status !== "pending" || invitation.expiresAt <= new Date()) {
+    return res.status(404).json({ error: "Invitation not found or expired" });
+  }
+  if (invitation.recipient.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+  const rejectedInvitation = await ComparisonInvitation.findOneAndUpdate(
+    { _id: invitation._id, status: "pending", expiresAt: { $gt: new Date() } },
+    { $set: { status: "rejected" } },
+    { new: true }
+  );
+  if (!rejectedInvitation) return res.status(404).json({ error: "Invitation not found or expired" });
 
-  sendToUser(invitation.requesterId, {
+  sendToUser(rejectedInvitation.requester.toString(), {
     type: "comparison-rejected",
-    invitationId: invitation.id,
-    recipientName: invitation.recipientName,
+    invitationId: rejectedInvitation.id,
+    recipientName: rejectedInvitation.recipientName,
   });
-  invitations.delete(invitation.id);
   res.json({ rejected: true });
 });
 

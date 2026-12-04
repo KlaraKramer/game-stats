@@ -33,10 +33,13 @@ GameStats/
 
    ```bash
    cd server
-   cp .env.example .env        # edit MONGODB_URI / JWT_SECRET
+   cp .env.example .env        # edit MONGODB_URI / JWT_SECRET / VAPID settings
    npm install
+   npx web-push generate-vapid-keys
    npm run dev
    ```
+
+   Copy the generated VAPID public and private keys into `.env`; keep the private key secret. Set `VAPID_SUBJECT` to a contact URI such as `mailto:you@example.com`.
 
    Runs on http://localhost:5000.
 
@@ -85,10 +88,13 @@ Create a repo on GitHub (e.g. `gamestats`) and push it. You need the code on Git
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
    - **Instance Type:** Free
-4. **Environment variables** (add these in the Render dashboard):
+4. Generate VAPID keys locally from the `server/` directory with `npx web-push generate-vapid-keys`. Keep the private key secret.
+5. **Environment variables** (add these in the Render dashboard):
    - `MONGODB_URI` = the Atlas connection string from step 2
    - `JWT_SECRET` = any long random string (e.g. from `openssl rand -hex 32`)
-5. Deploy. Render gives you a URL like `https://gamestats-api.onrender.com`.
+   - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` = the generated VAPID keys
+   - `VAPID_SUBJECT` = a contact URI such as `mailto:you@example.com`
+6. Deploy. Render gives you a URL like `https://gamestats-api.onrender.com`.
    Verify with `https://<your-api>.onrender.com/api/health` → should return `{"ok":true}`.
 
 > Note: free-tier Render services spin down after ~15 min of inactivity and take ~30–60 s to wake up on the next request. Normal for hobby apps.

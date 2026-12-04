@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../AuthContext";
 
@@ -11,6 +11,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const submit = async (e) => {
     e.preventDefault();
@@ -19,7 +20,8 @@ export default function Login() {
     try {
       const { data } = await api.post(`/api/auth/${mode}`, { username, password });
       login(data.token, data.user);
-      navigate("/");
+      const destination = location.state?.from;
+      navigate(destination ? `${destination.pathname}${destination.search}${destination.hash}` : "/");
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong");
     } finally {

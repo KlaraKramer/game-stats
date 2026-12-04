@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Routes, Route, Navigate, Outlet, useNavigate, Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./api";
 import Login from "./pages/Login";
@@ -12,18 +12,40 @@ import Profile from "./pages/Profile";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div className="center-screen">Loading…</div>;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   return <Outlet />;
+}
+
+function decodeVapidPublicKey(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(window.atob(base64), (character) => character.charCodeAt(0));
+}
+
+async function savePushSubscription(registration) {
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    const { data } = await api.get("/api/push/public-key");
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: decodeVapidPublicKey(data.publicKey),
+    });
+  }
+  await api.post("/api/push/subscriptions", subscription.toJSON());
 }
 
 function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
+  const presenceId = useRef(crypto.randomUUID()).current;
   const [menuOpen, setMenuOpen] = useState(false);
   const [incomingRequest, setIncomingRequest] = useState(null);
   const [comparisonNotice, setComparisonNotice] = useState("");
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
+  const [pushSetupError, setPushSetupError] = useState("");
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -37,20 +59,30 @@ function Layout() {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!user || user.pushPromptShown) return;
+    if (!user) return;
     const isInstalledAndroid = /Android/i.test(navigator.userAgent)
       && window.matchMedia("(display-mode: standalone)").matches;
-    if (!isInstalledAndroid || !window.isSecureContext || !("Notification" in window)) return;
+    if (!isInstalledAndroid || !window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator)) return;
 
     let cancelled = false;
-    api
-      .post("/api/auth/push-prompt-shown")
-      .then(() => {
-        if (!cancelled && Notification.permission === "default") setPushPromptOpen(true);
-      })
-      .catch(() => {
-        if (!cancelled) setComparisonNotice("Could not check notification preferences. Please refresh to try again.");
-      });
+    const setupNotifications = async () => {
+      await navigator.serviceWorker.register("/service-worker.js");
+      const registration = await navigator.serviceWorker.ready;
+      if (cancelled) return;
+
+      if (Notification.permission === "granted") {
+        await savePushSubscription(registration);
+        return;
+      }
+      if (Notification.permission !== "default" || user.pushPromptShown) return;
+
+      await api.post("/api/auth/push-prompt-shown");
+      if (!cancelled) setPushPromptOpen(true);
+    };
+
+    setupNotifications().catch(() => {
+      if (!cancelled) setComparisonNotice("Could not set up push notifications. Please try again later.");
+    });
 
     return () => {
       cancelled = true;
@@ -58,11 +90,59 @@ function Layout() {
   }, [user]);
 
   useEffect(() => {
+    if (!user) return;
+
+    const updatePresence = (visible) => {
+      api.post("/api/comparisons/presence", { sessionId: presenceId, visible }).catch(() => {
+        setComparisonNotice("Could not update app status. Comparison requests may arrive as notifications.");
+      });
+    };
+    const onVisibilityChange = () => updatePresence(document.visibilityState === "visible");
+
+    updatePresence(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [user, presenceId]);
+
+  useEffect(() => {
+    const invitationId = new URLSearchParams(location.search).get("comparisonRequest");
+    if (!user || !invitationId || incomingRequest) return;
+
+    let cancelled = false;
+    api
+      .get(`/api/comparisons/pending/${encodeURIComponent(invitationId)}`)
+      .then(({ data }) => {
+        if (!cancelled) {
+          setIncomingRequest({
+            type: "comparison-request",
+            invitationId: data.invitationId,
+            requesterName: data.requesterName,
+          });
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setComparisonNotice(error.response?.data?.error || "Could not load comparison request");
+      })
+      .finally(() => {
+        if (!cancelled) navigate({ pathname: location.pathname, hash: location.hash }, { replace: true });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, location.pathname, location.search, location.hash, incomingRequest, navigate]);
+
+  useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
     const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-    const eventSource = new EventSource(`${baseURL}/api/comparisons/stream?token=${encodeURIComponent(token)}`);
+    const params = new URLSearchParams({
+      token,
+      sessionId: presenceId,
+      visible: String(document.visibilityState === "visible"),
+    });
+    const eventSource = new EventSource(`${baseURL}/api/comparisons/stream?${params}`);
 
     eventSource.onmessage = (event) => {
       let data;
@@ -83,7 +163,7 @@ function Layout() {
     };
 
     return () => eventSource.close();
-  }, [navigate]);
+  }, [navigate, presenceId]);
 
   const openAchievements = () => {
     setMenuOpen(false);
@@ -122,14 +202,19 @@ function Layout() {
   };
 
   const handleEnableNotifications = async () => {
-    setPushPromptOpen(false);
+    setPushSetupError("");
     try {
       const permission = await Notification.requestPermission();
-      if (permission === "granted") {
-        setComparisonNotice("Notification permission granted. Push delivery is not set up yet.");
+      if (permission !== "granted") {
+        setPushSetupError("Notification permission was not granted. You can enable it in your browser settings.");
+        return;
       }
+      const registration = await navigator.serviceWorker.ready;
+      await savePushSubscription(registration);
+      setPushPromptOpen(false);
+      setComparisonNotice("Notifications enabled.");
     } catch {
-      setComparisonNotice("Could not request notification permission in this browser.");
+      setPushSetupError("Could not enable push notifications. Please try again later.");
     }
   };
 
@@ -185,7 +270,8 @@ function Layout() {
           <div className="modal-backdrop" role="presentation">
             <div className="highscore-modal push-opt-in-modal" role="dialog" aria-modal="true" aria-labelledby="push-opt-in-title">
               <h2 id="push-opt-in-title">Enable notifications?</h2>
-              <p>Allow notification permission for future comparison requests. Push delivery is not set up yet.</p>
+              <p>Get notified when someone wants to compare scores with you, even when GameStats is closed.</p>
+              {pushSetupError && <p className="error" role="alert">{pushSetupError}</p>}
               <div className="push-opt-in-actions">
                 <button type="button" className="push-opt-in-enable" onClick={handleEnableNotifications}>Enable</button>
                 <button type="button" className="push-opt-in-later" onClick={() => setPushPromptOpen(false)}>Not now</button>
