@@ -189,6 +189,13 @@ export default function GameStats() {
             {busy ? "Saving…" : todayEntry ? "Update today" : "Save"}
           </button>
         </form>
+        {gameId === "geodecide" && (
+          <p className="hint geodecide-score-hint">
+            Points are calculated by adding the round achieved to the hearts still remaining at the end of the game. The highest score achievable is thus:
+            <br />
+            15 (round) + 3 (hearts) = 18
+          </p>
+        )}
         {todayEntry && <p className="hint">You already saved {todayEntry.score} {game.unit} today — saving again will overwrite it.</p>}
         {message && <p className="success">{message}</p>}
         {error && <p className="error">{error}</p>}

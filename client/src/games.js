@@ -88,7 +88,7 @@ export const GAMES = {
     link: "https://geotrivia.com/geodecide",
     color: "#34d399",
     emoji: "⚖️",
-    yMax: 15,
+    yMax: 18,
   },
   geodle: {
     name: "Geodle",
