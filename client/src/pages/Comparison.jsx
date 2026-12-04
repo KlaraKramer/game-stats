@@ -25,6 +25,7 @@ export default function Comparison() {
   useEffect(() => {
     if (!comparisonId) return;
     if (location.state?.usernames) {
+      setUsernames(location.state.usernames);
       setLoading(false);
       return;
     }
