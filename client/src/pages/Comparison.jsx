@@ -84,8 +84,8 @@ export default function Comparison() {
 
   const renderTodayTile = (gameId, scores, isWinner = false) => {
     const game = GAMES[gameId];
-    const score = scores[gameId];
-    if (score === undefined) {
+    const entry = scores[gameId];
+    if (entry === undefined) {
       return (
         <div key={gameId} className="comparison-tile comparison-tile-not-played">
           <GameIcon game={game} />
@@ -103,8 +103,11 @@ export default function Comparison() {
         <GameIcon game={game} />
         <span className="tile-name">{game.name}</span>
         <span className="tile-score" style={{ color: game.color }}>
-          {score} {game.unit}
+          {entry.score} {game.unit}
         </span>
+        {entry.neededHelp && (gameId === "georoute" || gameId === "geodle") && (
+          <span className="comparison-needed-help">Needed help</span>
+        )}
       </div>
     );
   };
@@ -190,8 +193,8 @@ export default function Comparison() {
     };
 
     const isTodayWinner = (gameId, side) => {
-      const leftScore = leftScores[gameId];
-      const rightScore = rightScores[gameId];
+      const leftScore = leftScores[gameId]?.score;
+      const rightScore = rightScores[gameId]?.score;
       const score = side === "left" ? leftScore : rightScore;
       const otherScore = side === "left" ? rightScore : leftScore;
 

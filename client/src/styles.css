@@ -1050,6 +1050,11 @@ input:focus {
     inset 0 0 10px color-mix(in srgb, var(--tile-color) 12%, transparent);
 }
 
+.comparison-needed-help {
+  color: #8b91a5;
+  font-size: 0.75rem;
+}
+
 .comparison-tile-not-played {
   border: 1px solid #34384a;
   border-top: 3px solid #34384a;

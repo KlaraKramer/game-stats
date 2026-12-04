@@ -142,7 +142,12 @@ router.get("/:invitationId/today", auth, async (req, res) => {
   const scoresByUsername = Object.fromEntries(comparison.usernames.map((username) => [username, {}]));
   for (const score of scores) {
     const participant = participants.find((item) => item._id.toString() === score.user.toString());
-    if (participant) scoresByUsername[participant.username][score.game] = score.score;
+    if (participant) {
+      scoresByUsername[participant.username][score.game] = {
+        score: score.score,
+        neededHelp: Boolean(score.neededHelp),
+      };
+    }
   }
 
   res.json({ date: today, scores: scoresByUsername });
