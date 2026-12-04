@@ -70,18 +70,20 @@ function Layout() {
       const registration = await navigator.serviceWorker.ready;
       if (cancelled) return;
 
-      if (Notification.permission === "granted") {
-        await savePushSubscription(registration);
+      const subscription = await registration.pushManager.getSubscription();
+      if (Notification.permission === "granted" && subscription) {
+        await api.post("/api/push/subscriptions", subscription.toJSON());
         return;
       }
-      if (Notification.permission !== "default" || user.pushPromptShown) return;
 
-      await api.post("/api/auth/push-prompt-shown");
-      if (!cancelled) setPushPromptOpen(true);
+      setPushPromptOpen(true);
     };
 
     setupNotifications().catch(() => {
-      if (!cancelled) setComparisonNotice("Could not set up push notifications. Please try again later.");
+      if (!cancelled) {
+        setPushSetupError("Could not set up push notifications. You can try enabling them again.");
+        setPushPromptOpen(true);
+      }
     });
 
     return () => {
@@ -203,10 +205,14 @@ function Layout() {
 
   const handleEnableNotifications = async () => {
     setPushSetupError("");
+    if (Notification.permission === "denied") {
+      setPushSetupError("Notifications are blocked. Allow them in your browser or Android app settings, then restart GameStats.");
+      return;
+    }
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        setPushSetupError("Notification permission was not granted. You can enable it in your browser settings.");
+        setPushSetupError("Notification permission was not granted. You can try again next time you open GameStats.");
         return;
       }
       const registration = await navigator.serviceWorker.ready;
