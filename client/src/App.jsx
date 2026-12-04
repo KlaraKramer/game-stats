@@ -43,6 +43,7 @@ function Layout() {
   const presenceId = useRef(crypto.randomUUID()).current;
   const [menuOpen, setMenuOpen] = useState(false);
   const [incomingRequest, setIncomingRequest] = useState(null);
+  const [pushInvitationId, setPushInvitationId] = useState(null);
   const [comparisonNotice, setComparisonNotice] = useState("");
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
   const [pushSetupError, setPushSetupError] = useState("");
@@ -107,7 +108,17 @@ function Layout() {
   }, [user, presenceId]);
 
   useEffect(() => {
-    const invitationId = new URLSearchParams(location.search).get("comparisonRequest");
+    const handleServiceWorkerMessage = (event) => {
+      if (event.data?.type === "comparison-notification-click" && typeof event.data.invitationId === "string") {
+        setPushInvitationId(event.data.invitationId);
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", handleServiceWorkerMessage);
+    return () => navigator.serviceWorker?.removeEventListener("message", handleServiceWorkerMessage);
+  }, []);
+
+  useEffect(() => {
+    const invitationId = pushInvitationId || new URLSearchParams(location.search).get("comparisonRequest");
     if (!user || !invitationId || incomingRequest) return;
 
     let cancelled = false;
@@ -126,13 +137,18 @@ function Layout() {
         if (!cancelled) setComparisonNotice(error.response?.data?.error || "Could not load comparison request");
       })
       .finally(() => {
-        if (!cancelled) navigate({ pathname: location.pathname, hash: location.hash }, { replace: true });
+        if (!cancelled) {
+          setPushInvitationId(null);
+          if (new URLSearchParams(location.search).has("comparisonRequest")) {
+            navigate({ pathname: location.pathname, hash: location.hash }, { replace: true });
+          }
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [user, location.pathname, location.search, location.hash, incomingRequest, navigate]);
+  }, [user, location.pathname, location.search, location.hash, incomingRequest, pushInvitationId, navigate]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
