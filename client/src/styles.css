@@ -680,10 +680,31 @@ input:focus {
   line-height: 1;
 }
 
-.highscore-modal h2 {
+ .highscore-modal h2 {
   margin: 0;
   color: #B6CEF8;
   font-size: 1.35rem;
+}
+
+.highscore-game {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -8px 0 0;
+  color: #c6cbd8;
+  font-size: 0.9rem;
+}
+
+.highscore-game .tile-emoji {
+  font-size: 1.25rem;
+}
+
+.highscore-game .letter-tile {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 1rem;
+  border-radius: 4px;
 }
 
 .highscore-close {

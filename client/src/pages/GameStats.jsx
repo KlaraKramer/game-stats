@@ -239,6 +239,7 @@ export default function GameStats() {
           <div className="highscore-modal" role="dialog" aria-modal="true" aria-labelledby="highscore-title">
             <div className="highscore-confetti" aria-hidden="true">🎉</div>
             <h2 id="highscore-title">New Highscore: {highscore}</h2>
+            <p className="highscore-game"><GameIcon game={game} /><span>{game.name}</span></p>
             <button type="button" className="btn btn-primary highscore-close" onClick={() => setHighscore(null)}>
               Close
             </button>
