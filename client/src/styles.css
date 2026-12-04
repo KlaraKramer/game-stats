@@ -865,9 +865,42 @@ input:focus {
 }
 
 /* Comparison */
-.comparison-invite-modal p {
+.comparison-invite-modal p,
+.push-opt-in-modal p {
   margin: 0;
   color: #c6cbd8;
+}
+
+.push-opt-in-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.push-opt-in-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.push-opt-in-enable {
+  background: #23a55a;
+}
+
+.push-opt-in-enable:hover {
+  background: #2ebd69;
+}
+
+.push-opt-in-later {
+  background: #7857c7;
+}
+
+.push-opt-in-later:hover {
+  background: #8a69d6;
 }
 
 .comparison-invite-actions {

@@ -19,9 +19,11 @@ function RequireAuth() {
 
 function Layout() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [incomingRequest, setIncomingRequest] = useState(null);
   const [comparisonNotice, setComparisonNotice] = useState("");
+  const [pushPromptOpen, setPushPromptOpen] = useState(false);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -33,6 +35,27 @@ function Layout() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!user || user.pushPromptShown) return;
+    const isInstalledAndroid = /Android/i.test(navigator.userAgent)
+      && window.matchMedia("(display-mode: standalone)").matches;
+    if (!isInstalledAndroid || !window.isSecureContext || !("Notification" in window)) return;
+
+    let cancelled = false;
+    api
+      .post("/api/auth/push-prompt-shown")
+      .then(() => {
+        if (!cancelled && Notification.permission === "default") setPushPromptOpen(true);
+      })
+      .catch(() => {
+        if (!cancelled) setComparisonNotice("Could not check notification preferences. Please refresh to try again.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -98,6 +121,18 @@ function Layout() {
     setIncomingRequest(null);
   };
 
+  const handleEnableNotifications = async () => {
+    setPushPromptOpen(false);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        setComparisonNotice("Notification permission granted. Push delivery is not set up yet.");
+      }
+    } catch {
+      setComparisonNotice("Could not request notification permission in this browser.");
+    }
+  };
+
   return (
     <div className="page">
       <header className="topbar">
@@ -146,6 +181,18 @@ function Layout() {
         </div>
       </header>
       <main className="content">
+        {pushPromptOpen && !incomingRequest && (
+          <div className="modal-backdrop" role="presentation">
+            <div className="highscore-modal push-opt-in-modal" role="dialog" aria-modal="true" aria-labelledby="push-opt-in-title">
+              <h2 id="push-opt-in-title">Enable notifications?</h2>
+              <p>Allow notification permission for future comparison requests. Push delivery is not set up yet.</p>
+              <div className="push-opt-in-actions">
+                <button type="button" className="push-opt-in-enable" onClick={handleEnableNotifications}>Enable</button>
+                <button type="button" className="push-opt-in-later" onClick={() => setPushPromptOpen(false)}>Not now</button>
+              </div>
+            </div>
+          </div>
+        )}
         {incomingRequest && (
           <div className="modal-backdrop" role="presentation">
             <div className="highscore-modal comparison-invite-modal" role="dialog" aria-modal="true" aria-labelledby="comparison-invite-title">

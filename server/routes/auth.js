@@ -8,6 +8,7 @@ const publicUser = (u) => ({
   id: u._id.toString(),
   username: u.username,
   createdAt: u.createdAt || null,
+  pushPromptShown: Boolean(u.pushPromptShownAt),
 });
 
 router.post("/signup", async (req, res) => {
@@ -40,6 +41,14 @@ router.post("/login", async (req, res) => {
 
 router.get("/me", auth, (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+router.post("/push-prompt-shown", auth, async (req, res) => {
+  if (!req.user.pushPromptShownAt) {
+    req.user.pushPromptShownAt = new Date();
+    await req.user.save();
+  }
+  res.json({ pushPromptShown: true });
 });
 
 module.exports = router;
