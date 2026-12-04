@@ -169,6 +169,7 @@ router.get("/:invitationId/highscores", auth, async (req, res) => {
   const highscoresByUsername = Object.fromEntries(comparison.usernames.map((username) => [username, {}]));
 
   for (const score of scores) {
+    if (score.neededHelp) continue;
     const participant = participants.find((item) => item._id.toString() === score.user.toString());
     if (!participant) continue;
 

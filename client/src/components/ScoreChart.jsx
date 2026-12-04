@@ -9,6 +9,12 @@ import {
 } from "recharts";
 
 export default function ScoreChart({ data, unit, yMin, yMax, color, reversed }) {
+  const scoreColor = color || "#4f8cff";
+  const renderDot = ({ cx, cy, payload }, radius) => {
+    if (cx === undefined || cy === undefined) return null;
+    const dotColor = payload?.neededHelp ? "#8b91a5" : scoreColor;
+    return <circle cx={cx} cy={cy} r={radius} fill={dotColor} stroke={dotColor} />;
+  };
   const domain = reversed
     ? [yMax, yMin]
     : yMin !== undefined
@@ -37,7 +43,14 @@ export default function ScoreChart({ data, unit, yMin, yMax, color, reversed }) 
             formatter={(value) => [value, unit]}
             contentStyle={{ background: "#212065", border: "1px solid #2c3040", borderRadius: 8, color: "#B6CEF8" }}
           />
-          <Line type="monotone" dataKey="score" stroke={color || "#4f8cff"} strokeWidth={2.5} dot={{ r: 3, fill: color || "#4f8cff" }} activeDot={{ r: 6 }} />
+          <Line
+            type="monotone"
+            dataKey="score"
+            stroke={scoreColor}
+            strokeWidth={2.5}
+            dot={(props) => renderDot(props, 3)}
+            activeDot={(props) => renderDot(props, 6)}
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>

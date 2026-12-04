@@ -12,12 +12,13 @@ function matchesRule(entry, rule) {
 }
 
 async function syncAchievements(userId) {
-  const scores = await Score.find({ user: userId }).select("game date score");
+  const scores = await Score.find({ user: userId }).select("game date score neededHelp");
+  const eligibleScores = scores.filter((score) => !score.neededHelp);
   const won = new Set();
 
-  const playedGames = new Set(scores.map((score) => score.game));
+  const playedGames = new Set(eligibleScores.map((score) => score.game));
 
-  const uniqueDates = [...new Set(scores.map((score) => score.date))].sort();
+  const uniqueDates = [...new Set(eligibleScores.map((score) => score.date))].sort();
   let longestRun = 0;
   let currentRun = 0;
   let previousTime = null;
@@ -41,13 +42,13 @@ async function syncAchievements(userId) {
     } else if (badge.rule.type === "streak") {
       if (longestRun >= badge.rule.value) won.add(badge.id);
     } else if (badge.rule.type === "calendar-date") {
-      if (scores.some((entry) => {
+      if (eligibleScores.some((entry) => {
         const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(entry.date);
         return match
           && Number(match[1]) === badge.rule.month
           && Number(match[2]) === badge.rule.day;
       })) won.add(badge.id);
-    } else if (scores.some((entry) => matchesRule(entry, badge.rule))) {
+    } else if (eligibleScores.some((entry) => matchesRule(entry, badge.rule))) {
       won.add(badge.id);
     }
   }

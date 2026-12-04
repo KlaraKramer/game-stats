@@ -14,6 +14,7 @@ const isNewHighscore = (value, priorScores, lowerIsBetter) => {
 export default function GameStats() {
   const { gameId } = useParams();
   const game = GAMES[gameId];
+  const supportsNeededHelp = gameId === "georoute" || gameId === "geodle";
   const [scores, setScores] = useState(null);
   const [scoreInput, setScoreInput] = useState("");
   const [message, setMessage] = useState("");
@@ -25,6 +26,7 @@ export default function GameStats() {
   const [pastMessage, setPastMessage] = useState("");
   const [pastError, setPastError] = useState("");
   const [range, setRange] = useState("all");
+  const [neededHelp, setNeededHelp] = useState(false);
   const [highscore, setHighscore] = useState(null);
   const [unlockedAchievements, setUnlockedAchievements] = useState([]);
 
@@ -44,17 +46,23 @@ export default function GameStats() {
     setMessage("");
     setError("");
     setHighscore(null);
+    setNeededHelp(false);
     setUnlockedAchievements([]);
     api
       .get(`/api/scores/${gameId}`)
-      .then((res) => setScores(res.data))
+      .then((res) => {
+        setScores(res.data);
+        setNeededHelp(Boolean(res.data.find((entry) => entry.date === today)?.neededHelp));
+      })
       .catch(() => setError("Could not load scores"));
   }, [gameId]);
 
   if (!game) return <p>Unknown game.</p>;
 
-  const saveScore = async (scoreValue, date) => {
-    const { data } = await api.post("/api/scores", { game: gameId, score: scoreValue, date });
+  const saveScore = async (scoreValue, date, helpNeeded = false) => {
+    const scoreData = { game: gameId, score: scoreValue, date };
+    if (supportsNeededHelp) scoreData.neededHelp = helpNeeded;
+    const { data } = await api.post("/api/scores", scoreData);
     const newlyUnlocked = (data.newlyUnlockedBadges || []).filter(Boolean);
     if (newlyUnlocked.length > 0) {
       setUnlockedAchievements((current) => [...current, ...newlyUnlocked]);
@@ -78,10 +86,10 @@ export default function GameStats() {
     setBusy(true);
     try {
       const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
-      const priorScores = (scores || []).filter((entry) => entry.date !== today);
-      const isHighscore = isNewHighscore(value, priorScores, lowerIsBetter);
+      const priorScores = (scores || []).filter((entry) => entry.date !== today && !entry.neededHelp);
+      const isHighscore = !neededHelp && isNewHighscore(value, priorScores, lowerIsBetter);
 
-      await saveScore(value);
+      await saveScore(value, undefined, neededHelp);
       setMessage(todayEntry ? "Today's score updated!" : "Score saved!");
       setScoreInput("");
       if (isHighscore) setHighscore(value);
@@ -108,10 +116,11 @@ export default function GameStats() {
     setBusy(true);
     try {
       const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
-      const priorScores = (scores || []).filter((entry) => entry.date !== pastDate);
-      const isHighscore = isNewHighscore(value, priorScores, lowerIsBetter);
+      const priorScores = (scores || []).filter((entry) => entry.date !== pastDate && !entry.neededHelp);
+      const helpNeededForDate = supportsNeededHelp && (pastDate === today ? neededHelp : Boolean(pastEntry?.neededHelp));
+      const isHighscore = !helpNeededForDate && isNewHighscore(value, priorScores, lowerIsBetter);
 
-      await saveScore(value, pastDate);
+      await saveScore(value, pastDate, helpNeededForDate);
       setPastMessage(pastEntry ? "Score updated!" : "Score saved!");
       setPastInput("");
       if (isHighscore) setHighscore(value);
@@ -174,17 +183,25 @@ export default function GameStats() {
 
         <h3 className="section-title score-section-title">Enter today's score</h3>
         <form className="score-form" onSubmit={submit}>
-          <label className="score-label">
-            {game.unit.charAt(0).toUpperCase() + game.unit.slice(1)}
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={scoreInput}
-              onChange={(e) => setScoreInput(e.target.value)}
-              placeholder={todayEntry ? String(todayEntry.score) : "e.g. 42"}
-            />
-          </label>
+          <div className="score-input-group">
+            <label className="score-label">
+              {game.unit.charAt(0).toUpperCase() + game.unit.slice(1)}
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={scoreInput}
+                onChange={(e) => setScoreInput(e.target.value)}
+                placeholder={todayEntry ? String(todayEntry.score) : "e.g. 42"}
+              />
+            </label>
+            {supportsNeededHelp && (
+              <label className="needed-help-control">
+                <input type="checkbox" checked={neededHelp} onChange={(e) => setNeededHelp(e.target.checked)} />
+                Needed help
+              </label>
+            )}
+          </div>
           <button className="btn btn-primary" style={{ color: game.color }} disabled={busy}>
             {busy ? "Saving…" : todayEntry ? "Update today" : "Save"}
           </button>

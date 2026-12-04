@@ -12,10 +12,14 @@ router.get("/:game", auth, async (req, res) => {
 });
 
 router.post("/", auth, async (req, res) => {
-  const { game, score, date } = req.body;
+  const { game, score, date, neededHelp } = req.body;
   if (!GAMES[game]) return res.status(400).json({ error: "Unknown game" });
   if (typeof score !== "number" || !Number.isFinite(score) || score < 0)
     return res.status(400).json({ error: "Score must be a non-negative number" });
+  if (neededHelp !== undefined && typeof neededHelp !== "boolean")
+    return res.status(400).json({ error: "Needed help must be a boolean" });
+  if (neededHelp && !["georoute", "geodle"].includes(game))
+    return res.status(400).json({ error: "Needed help is only available for GeoRoute and Geodle" });
   const today = new Date().toISOString().slice(0, 10);
   let day = today;
   if (date !== undefined) {
@@ -28,9 +32,11 @@ router.post("/", auth, async (req, res) => {
     if (date > today) return res.status(400).json({ error: "Date cannot be in the future" });
     day = date;
   }
+  const update = { score };
+  if (neededHelp !== undefined) update.neededHelp = neededHelp;
   const entry = await Score.findOneAndUpdate(
     { user: req.user._id, game, date: day },
-    { score },
+    update,
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
   const { newlyUnlocked } = await syncAchievements(req.user._id);

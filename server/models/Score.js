@@ -9,6 +9,7 @@ const scoreSchema = new mongoose.Schema({
   },
   date: { type: String, required: true },
   score: { type: Number, required: true, min: 0 },
+  neededHelp: { type: Boolean, default: false },
 });
 
 scoreSchema.index({ user: 1, game: 1, date: 1 }, { unique: true });
