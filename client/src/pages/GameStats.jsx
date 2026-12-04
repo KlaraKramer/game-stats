@@ -182,7 +182,7 @@ export default function GameStats() {
         )}
 
         <h3 className="section-title score-section-title">Enter today's score</h3>
-        <form className="score-form" onSubmit={submit}>
+        <form className="score-form today-score-form" onSubmit={submit}>
           <div className="score-input-group">
             {gameId === "geodecide" && (
                 <p className="hint geodecide-score-hint">

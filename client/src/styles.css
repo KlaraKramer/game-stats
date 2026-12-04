@@ -502,11 +502,22 @@ input[type="date"] {
   color: #8b91a5;
 }
 
+.today-score-form {
+  flex-direction: column;
+  align-items: center;
+}
+
 .score-input-group {
+  width: 180px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+}
+
+.geodecide-score-hint {
+  width: 180px;
+  max-width: 100%;
 }
 
 input {
@@ -524,18 +535,23 @@ input {
 }
 
 .needed-help-control {
+  align-self: stretch;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   color: #8b91a5;
   font-size: 0.85rem;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .needed-help-control input {
   width: auto;
+  height: auto;
   margin: 0;
+  padding: 0;
   accent-color: #8b91a5;
 }
 
