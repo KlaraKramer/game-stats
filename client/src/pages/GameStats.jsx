@@ -184,6 +184,11 @@ export default function GameStats() {
         <h3 className="section-title score-section-title">Enter today's score</h3>
         <form className="score-form" onSubmit={submit}>
           <div className="score-input-group">
+            {gameId === "geodecide" && (
+                <p className="hint geodecide-score-hint">
+                    Points = Round achieved + Hearts still remaining at game end. Highest score achievable: 15 + 3 = 18.
+                </p>
+            )}
             <label className="score-label">
               {game.unit.charAt(0).toUpperCase() + game.unit.slice(1)}
               <input
@@ -206,13 +211,6 @@ export default function GameStats() {
             {busy ? "Saving…" : todayEntry ? "Update today" : "Save"}
           </button>
         </form>
-        {gameId === "geodecide" && (
-          <p className="hint geodecide-score-hint">
-            Points are calculated by adding the round achieved to the hearts still remaining at the end of the game. The highest score achievable is thus:
-            <br />
-            15 (round) + 3 (hearts) = 18
-          </p>
-        )}
         {todayEntry && <p className="hint">You already saved {todayEntry.score} {game.unit} today — saving again will overwrite it.</p>}
         {message && <p className="success">{message}</p>}
         {error && <p className="error">{error}</p>}
