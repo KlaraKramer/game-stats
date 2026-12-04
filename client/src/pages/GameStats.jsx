@@ -186,7 +186,9 @@ export default function GameStats() {
           <div className="score-input-group">
             {gameId === "geodecide" && (
                 <p className="hint geodecide-score-hint">
-                    Points = Round achieved + Hearts still remaining at game end. Highest score achievable: 15 + 3 = 18.
+                    Points = Round achieved + Hearts remaining.
+                    <br/>
+                    Max: 15 + 3 = 18.
                 </p>
             )}
             <label className="score-label">
