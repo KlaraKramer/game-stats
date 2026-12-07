@@ -13,6 +13,7 @@ const GAMES = {
   geodle: { name: "Geodle" },
   mapquiz: { name: "Geotrivia World Map Quiz" },
   accentle: { name: "Accentle" },
+  flagquiz: { name: "Flag Quiz" },
 };
 
 module.exports = { GAMES };

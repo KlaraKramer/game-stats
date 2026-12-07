@@ -117,4 +117,12 @@ export const GAMES = {
     emoji: "🔊",
     yMax: 25000,
   },
+  flagquiz: {
+    name: "Flag Quiz",
+    unit: "points",
+    link: "https://geotrivia.com/world/flags",
+    color: "#6ffcf7",
+    emoji: "🏳️",
+    yMax: 25,
+  },
 };

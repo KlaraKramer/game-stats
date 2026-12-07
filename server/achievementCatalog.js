@@ -50,6 +50,9 @@ const BADGES = [
   { id: "accentle-15000", title: "15000+ points in Accentle", icon: "📢", description: "Score at least 15000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 15000 } },
   { id: "accentle-20000", title: "20000+ points in Accentle", icon: "🎙️", description: "Score at least 20000 points in Accentle on one day.", rule: { game: "accentle", op: "gte", value: 20000 } },
   { id: "accentle-perfect", title: "Perfect score in Accentle", icon: "🏆", description: "Score exactly 25000 points in Accentle on one day.", rule: { game: "accentle", op: "eq", value: 25000 } },
+  { id: "flagquiz-15", title: "15+ points in Flag Quiz", icon: "🏳️", description: "Score at least 15 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "gte", value: 15 } },
+  { id: "flagquiz-20", title: "20+ points in Flag Quiz", icon: "🏁", description: "Score at least 20 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "gte", value: 20 } },
+  { id: "flagquiz-perfect", title: "All correct in Flag Quiz", icon: "🏆", description: "Score exactly 25 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "eq", value: 25 } },
   { id: "chronophoto-4000", title: "4000+ points in ChronoPhoto", icon: "⏱️", description: "Score at least 4000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "gte", value: 4000 } },
   { id: "chronophoto-perfect", title: "Perfect score in ChronoPhoto", icon: "🏆", description: "Score exactly 5000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "eq", value: 5000 } },
   { id: "geopaint-47", title: "47+ points in GeoPaint", icon: "🫟", description: "Score at least 47 points in GeoPaint on one day.", rule: { game: "geopaint", op: "gte", value: 47 } },
@@ -72,7 +75,8 @@ const SECTIONS = [
   { title: "GeoDecide", badgeIds: ["geodecide-15", "geodecide-16", "geodecide-17", "geodecide-18"] },
   { title: "Geodle", badgeIds: ["geodle-10", "geodle-7", "geodle-5", "geodle-3"] },
   { title: "Geotrivia World Map Quiz", badgeIds: ["mapquiz-70", "mapquiz-80", "mapquiz-90", "mapquiz-95", "mapquiz-100"] },
-  { title: "Accentle", badgeIds: ["accentle-7000", "accentle-10000", "accentle-15000", "accentle-20000", "accentle-perfect"] }
+  { title: "Accentle", badgeIds: ["accentle-7000", "accentle-10000", "accentle-15000", "accentle-20000", "accentle-perfect"] },
+  { title: "Flag Quiz", badgeIds: ["flagquiz-15", "flagquiz-20", "flagquiz-perfect"] }
 ];
 
 const BADGE_BY_ID = Object.fromEntries(BADGES.map((badge) => [badge.id, badge]));
