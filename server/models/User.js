@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema(
     },
     password: { type: String, required: true, minlength: 4, select: false },
     pushPromptShownAt: { type: Date, default: null },
+    flagQuizAnnouncementShownAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

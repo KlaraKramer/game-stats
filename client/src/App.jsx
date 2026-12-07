@@ -9,6 +9,8 @@ import GameStats from "./pages/GameStats";
 import Achievements from "./pages/Achievements";
 import Comparison from "./pages/Comparison";
 import Profile from "./pages/Profile";
+import { GAMES } from "./games";
+import GameIcon from "./components/GameIcon";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -47,6 +49,11 @@ function Layout() {
   const [comparisonNotice, setComparisonNotice] = useState("");
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
   const [pushSetupError, setPushSetupError] = useState("");
+  const [newGamePopupOpen, setNewGamePopupOpen] = useState(false);
+
+  useEffect(() => {
+    setNewGamePopupOpen(Boolean(user && !user.flagQuizAnnouncementShown));
+  }, [user]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -240,6 +247,15 @@ function Layout() {
     }
   };
 
+  const closeNewGamePopup = async () => {
+    setNewGamePopupOpen(false);
+    try {
+      await api.post("/api/auth/flag-quiz-announcement-shown");
+    } catch {
+      setComparisonNotice("Could not save the new game announcement status.");
+    }
+  };
+
   return (
     <div className="page">
       <header className="topbar">
@@ -288,6 +304,31 @@ function Layout() {
         </div>
       </header>
       <main className="content">
+        {newGamePopupOpen && !incomingRequest && !pushPromptOpen && (
+          <div className="modal-backdrop" role="presentation">
+            <div
+              className="highscore-modal new-game-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="new-game-title"
+              style={{ "--tile-color": GAMES.flagquiz.color }}
+            >
+              <h2 id="new-game-title">New Game:</h2>
+              <Link
+                to="/game/flagquiz"
+                className="tile new-game-tile"
+                style={{ "--tile-color": GAMES.flagquiz.color }}
+                onClick={closeNewGamePopup}
+              >
+                <GameIcon game={GAMES.flagquiz} />
+                <span className="tile-name">{GAMES.flagquiz.name}</span>
+              </Link>
+              <button type="button" className="btn btn-primary highscore-close" onClick={closeNewGamePopup}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
         {pushPromptOpen && !incomingRequest && (
           <div className="modal-backdrop" role="presentation">
             <div className="highscore-modal push-opt-in-modal" role="dialog" aria-modal="true" aria-labelledby="push-opt-in-title">
