@@ -1144,7 +1144,7 @@ input:focus {
 }
 
 .profile-events-toggle {
-  align-self: flex-start;
+  align-self: center;
 }
 
 .profile-event-group {
