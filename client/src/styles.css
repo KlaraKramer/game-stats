@@ -1143,6 +1143,10 @@ input:focus {
   margin-bottom: 24px;
 }
 
+.profile-events-toggle {
+  align-self: flex-start;
+}
+
 .profile-event-group {
   display: flex;
   flex-direction: column;

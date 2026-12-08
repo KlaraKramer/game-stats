@@ -9,6 +9,7 @@ export default function Profile() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
+  const [eventView, setEventView] = useState("my");
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState("");
   const [hasLoadedMoreEvents, setHasLoadedMoreEvents] = useState(false);
@@ -123,8 +124,26 @@ export default function Profile() {
       <p className="profile-member-since">
         GameStats member since {joiningDate}
       </p>
+      <div className="comparison-toggle profile-events-toggle" role="group" aria-label="Profile events">
+        <button
+          type="button"
+          className={eventView === "my" ? "active" : ""}
+          aria-pressed={eventView === "my"}
+          onClick={() => setEventView("my")}
+        >
+          My events
+        </button>
+        <button
+          type="button"
+          className={eventView === "friend" ? "active" : ""}
+          aria-pressed={eventView === "friend"}
+          onClick={() => setEventView("friend")}
+        >
+          Friend events
+        </button>
+      </div>
       <section className="profile-events" aria-label="Recent highscores and achievements">
-        {eventsLoading ? (
+        {eventView === "friend" ? null : eventsLoading ? (
           <p className="muted">Loading events…</p>
         ) : eventsError ? (
           <p className="error">{eventsError}</p>
