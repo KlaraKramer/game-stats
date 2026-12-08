@@ -15,6 +15,9 @@ export default function Profile() {
   const [friends, setFriends] = useState([]);
   const [friendsLoading, setFriendsLoading] = useState(true);
   const [friendsError, setFriendsError] = useState("");
+  const [selectedFriend, setSelectedFriend] = useState(null);
+  const [friendActionLoading, setFriendActionLoading] = useState(false);
+  const [friendActionError, setFriendActionError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +62,42 @@ export default function Profile() {
   const handleLogout = () => {
     logout();
     navigate("/login");
+  };
+
+  const removeFriend = async () => {
+    if (!selectedFriend || friendActionLoading) return;
+    setFriendActionLoading(true);
+    setFriendActionError("");
+    try {
+      await api.delete(`/api/friends/${selectedFriend.id}`);
+      setFriends((current) => current.filter((friend) => friend.id !== selectedFriend.id));
+      setSelectedFriend(null);
+    } catch (error) {
+      setFriendActionError(error.response?.data?.error || "Could not remove friend");
+    } finally {
+      setFriendActionLoading(false);
+    }
+  };
+
+  const compareScores = async () => {
+    if (!selectedFriend || friendActionLoading) return;
+    setFriendActionLoading(true);
+    setFriendActionError("");
+    try {
+      const { data } = await api.post("/api/comparisons/request", {
+        username: selectedFriend.username,
+      });
+      navigate("/compare", {
+        state: {
+          waitingInvitationId: data.invitationId,
+          waitingName: data.recipientName,
+        },
+      });
+    } catch (error) {
+      setFriendActionError(error.response?.data?.error || "Could not send comparison request");
+    } finally {
+      setFriendActionLoading(false);
+    }
   };
 
   const createdAt = user?.createdAt ? new Date(user.createdAt) : null;
@@ -131,18 +170,65 @@ export default function Profile() {
         ) : (
           <div className="profile-friend-list">
             {friends.map((friend) => (
-              <div
+              <button
+                type="button"
                 className="profile-friend-avatar"
                 key={friend.id}
-                aria-label={friend.username}
+                aria-label={`View ${friend.username}`}
                 title={friend.username}
+                onClick={() => {
+                  setFriendActionError("");
+                  setSelectedFriend(friend);
+                }}
               >
                 {friend.username.charAt(0).toUpperCase()}
-              </div>
+              </button>
             ))}
           </div>
         )}
       </section>
+      {selectedFriend && (
+        <div className="modal-backdrop" role="presentation">
+          <div
+            className="highscore-modal profile-friend-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-friend-title"
+          >
+            <h2 id="profile-friend-title">{selectedFriend.username}</h2>
+            <p className="profile-friend-since">
+              Friends since {new Date(selectedFriend.createdAt).toISOString().slice(0, 10)}
+            </p>
+            {friendActionError && <p className="error" role="alert">{friendActionError}</p>}
+            <div className="profile-friend-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={removeFriend}
+                disabled={friendActionLoading}
+              >
+                Remove friend
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={compareScores}
+                disabled={friendActionLoading}
+              >
+                Compare scores
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setSelectedFriend(null)}
+                disabled={friendActionLoading}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <button
         type="button"
         className="profile-logout-button"

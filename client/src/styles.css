@@ -1178,6 +1178,36 @@ input:focus {
   color: #fff;
   font-size: 1.15rem;
   font-weight: 800;
+  cursor: pointer;
+}
+
+.profile-friend-modal {
+  max-width: 440px;
+  padding: 24px 16px;
+}
+
+.profile-friend-modal .profile-friend-since {
+  margin: -8px 0 0;
+  color: #c6cbd8;
+}
+
+.profile-friend-actions {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profile-friend-actions .btn {
+  flex: 1;
+  padding: 9px 5px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.profile-friend-actions .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .profile-event-tile {

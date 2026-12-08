@@ -11,8 +11,8 @@ export default function Comparison() {
   const location = useLocation();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
-  const [waitingName, setWaitingName] = useState("");
-  const [waitingInvitationId, setWaitingInvitationId] = useState(null);
+  const [waitingName, setWaitingName] = useState(location.state?.waitingName || "");
+  const [waitingInvitationId, setWaitingInvitationId] = useState(location.state?.waitingInvitationId || null);
   const [usernames, setUsernames] = useState(location.state?.usernames || null);
   const [todayScores, setTodayScores] = useState(null);
   const [todayError, setTodayError] = useState("");

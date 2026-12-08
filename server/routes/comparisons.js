@@ -180,18 +180,19 @@ router.post("/accept/:invitationId", auth, async (req, res) => {
   );
   if (!acceptedInvitation) return res.status(404).json({ error: "Invitation not found or expired" });
 
+  const acceptedAt = new Date();
   await UserFriend.bulkWrite([
     {
       updateOne: {
         filter: { user: acceptedInvitation.requester, friend: acceptedInvitation.recipient },
-        update: { $setOnInsert: { createdAt: new Date() } },
+        update: { $setOnInsert: { createdAt: acceptedAt } },
         upsert: true,
       },
     },
     {
       updateOne: {
         filter: { user: acceptedInvitation.recipient, friend: acceptedInvitation.requester },
-        update: { $setOnInsert: { createdAt: new Date() } },
+        update: { $setOnInsert: { createdAt: acceptedAt } },
         upsert: true,
       },
     },
