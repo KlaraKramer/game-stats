@@ -9,8 +9,6 @@ import GameStats from "./pages/GameStats";
 import Achievements from "./pages/Achievements";
 import Comparison from "./pages/Comparison";
 import Profile from "./pages/Profile";
-import { GAMES } from "./games";
-import GameIcon from "./components/GameIcon";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -49,10 +47,10 @@ function Layout() {
   const [comparisonNotice, setComparisonNotice] = useState("");
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
   const [pushSetupError, setPushSetupError] = useState("");
-  const [newGamePopupOpen, setNewGamePopupOpen] = useState(false);
+  const [featureAlertOpen, setFeatureAlertOpen] = useState(false);
 
   useEffect(() => {
-    setNewGamePopupOpen(Boolean(user && !user.flagQuizAnnouncementShown));
+    setFeatureAlertOpen(Boolean(user && !user.profileFeatureAnnouncementShown));
   }, [user]);
 
   useEffect(() => {
@@ -247,12 +245,12 @@ function Layout() {
     }
   };
 
-  const closeNewGamePopup = async () => {
-    setNewGamePopupOpen(false);
+  const closeFeatureAlert = async () => {
+    setFeatureAlertOpen(false);
     try {
-      await api.post("/api/auth/flag-quiz-announcement-shown");
+      await api.post("/api/auth/profile-feature-announcement-shown");
     } catch {
-      setComparisonNotice("Could not save the new game announcement status.");
+      setComparisonNotice("Could not save the feature announcement status.");
     }
   };
 
@@ -304,26 +302,19 @@ function Layout() {
         </div>
       </header>
       <main className="content">
-        {newGamePopupOpen && !incomingRequest && !pushPromptOpen && (
+        {featureAlertOpen && !incomingRequest && !pushPromptOpen && (
           <div className="modal-backdrop" role="presentation">
             <div
-              className="highscore-modal new-game-modal"
+              className="highscore-modal feature-alert-modal"
               role="dialog"
               aria-modal="true"
-              aria-labelledby="new-game-title"
-              style={{ "--tile-color": GAMES.flagquiz.color }}
+              aria-labelledby="feature-alert-title"
             >
-              <h2 id="new-game-title">New Game:</h2>
-              <Link
-                to="/game/flagquiz"
-                className="tile new-game-tile"
-                style={{ "--tile-color": GAMES.flagquiz.color }}
-                onClick={closeNewGamePopup}
-              >
-                <GameIcon game={GAMES.flagquiz} />
-                <span className="tile-name">{GAMES.flagquiz.name}</span>
-              </Link>
-              <button type="button" className="btn btn-primary highscore-close" onClick={closeNewGamePopup}>
+              <h2 id="feature-alert-title">New Feature Alert:</h2>
+              <p>
+                Head over to your <Link to="/profile" onClick={closeFeatureAlert}>Profile</Link> page to review your achievements and your friends.
+              </p>
+              <button type="button" className="btn btn-primary highscore-close" onClick={closeFeatureAlert}>
                 Close
               </button>
             </div>

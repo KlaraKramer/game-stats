@@ -9,7 +9,7 @@ const publicUser = (u) => ({
   username: u.username,
   createdAt: u.createdAt || null,
   pushPromptShown: Boolean(u.pushPromptShownAt),
-  flagQuizAnnouncementShown: Boolean(u.flagQuizAnnouncementShownAt),
+  profileFeatureAnnouncementShown: Boolean(u.profileFeatureAnnouncementShownAt),
 });
 
 router.post("/signup", async (req, res) => {
@@ -52,12 +52,12 @@ router.post("/push-prompt-shown", auth, async (req, res) => {
   res.json({ pushPromptShown: true });
 });
 
-router.post("/flag-quiz-announcement-shown", auth, async (req, res) => {
-  if (!req.user.flagQuizAnnouncementShownAt) {
-    req.user.flagQuizAnnouncementShownAt = new Date();
+router.post("/profile-feature-announcement-shown", auth, async (req, res) => {
+  if (!req.user.profileFeatureAnnouncementShownAt) {
+    req.user.profileFeatureAnnouncementShownAt = new Date();
     await req.user.save();
   }
-  res.json({ flagQuizAnnouncementShown: true });
+  res.json({ profileFeatureAnnouncementShown: true });
 });
 
 module.exports = router;

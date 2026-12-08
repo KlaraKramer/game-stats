@@ -750,15 +750,14 @@ input:focus {
   min-width: 110px;
 }
 
-.new-game-modal {
-  max-width: 300px;
+.feature-alert-modal {
+  max-width: 420px;
 }
 
-.new-game-tile {
-  width: 180px;
-  align-items: center;
-  text-align: center;
-  padding: 20px 16px;
+.feature-alert-modal p {
+  margin: 0;
+  color: #c6cbd8;
+  line-height: 1.55;
 }
 
 .today-complete {
