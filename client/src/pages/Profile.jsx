@@ -11,6 +11,7 @@ export default function Profile() {
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState("");
+  const [hasLoadedMoreEvents, setHasLoadedMoreEvents] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,34 +56,45 @@ export default function Profile() {
         ) : eventsError ? (
           <p className="error">{eventsError}</p>
         ) : (
-          events.map((event) => {
-            const achievedDate = new Date(event.achievedAt).toISOString().slice(0, 10);
-            const game = event.type === "highscore" ? GAMES[event.game] : null;
+          <>
+            {events.slice(0, hasLoadedMoreEvents ? 20 : 10).map((event) => {
+              const achievedDate = new Date(event.achievedAt).toISOString().slice(0, 10);
+              const game = event.type === "highscore" ? GAMES[event.game] : null;
 
-            return (
-              <article className="profile-event-tile" key={event._id}>
-                <div className="profile-event-confetti" aria-hidden="true">🎉</div>
-                {event.type === "highscore" ? (
-                  <>
-                    <h2>New Highscore: {event.score}</h2>
-                    {game && (
-                      <p className="profile-event-game">
-                        <GameIcon game={game} />
-                        <span>{game.name}</span>
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <h2>New Achievement Unlocked:</h2>
-                    <div className="profile-event-icon" aria-hidden="true">{event.icon}</div>
-                    <h2>{event.title}</h2>
-                  </>
-                )}
-                <p className="profile-event-date">Achieved {achievedDate}</p>
-              </article>
-            );
-          })
+              return (
+                <article className="profile-event-tile" key={event._id}>
+                  <div className="profile-event-confetti" aria-hidden="true">🎉</div>
+                  {event.type === "highscore" ? (
+                    <>
+                      <h2>New Highscore: {event.score}</h2>
+                      {game && (
+                        <p className="profile-event-game">
+                          <GameIcon game={game} />
+                          <span>{game.name}</span>
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <h2>New Achievement Unlocked:</h2>
+                      <div className="profile-event-icon" aria-hidden="true">{event.icon}</div>
+                      <h2>{event.title}</h2>
+                    </>
+                  )}
+                  <p className="profile-event-date">Achieved {achievedDate}</p>
+                </article>
+              );
+            })}
+            {events.length > 10 && !hasLoadedMoreEvents && (
+              <button
+                type="button"
+                className="btn btn-primary profile-load-more"
+                onClick={() => setHasLoadedMoreEvents(true)}
+              >
+                Load 10 more
+              </button>
+            )}
+          </>
         )}
       </section>
       <button
