@@ -1217,6 +1217,7 @@ input:focus {
 
 .profile-friend-actions .btn:first-child {
   border-color: #7f1d1d;
+  color: #7f1d1d;
 }
 
 .profile-friend-actions .btn:disabled {
