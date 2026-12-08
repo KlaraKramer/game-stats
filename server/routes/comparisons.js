@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const User = require("../models/User");
 const Score = require("../models/Score");
 const ComparisonInvitation = require("../models/ComparisonInvitation");
+const UserFriend = require("../models/UserFriend");
 const { sendPushToUser } = require("../push");
 const auth = require("../middleware/auth");
 
@@ -178,6 +179,23 @@ router.post("/accept/:invitationId", auth, async (req, res) => {
     { new: true }
   );
   if (!acceptedInvitation) return res.status(404).json({ error: "Invitation not found or expired" });
+
+  await UserFriend.bulkWrite([
+    {
+      updateOne: {
+        filter: { user: acceptedInvitation.requester, friend: acceptedInvitation.recipient },
+        update: { $setOnInsert: { createdAt: new Date() } },
+        upsert: true,
+      },
+    },
+    {
+      updateOne: {
+        filter: { user: acceptedInvitation.recipient, friend: acceptedInvitation.requester },
+        update: { $setOnInsert: { createdAt: new Date() } },
+        upsert: true,
+      },
+    },
+  ]);
 
   const event = {
     type: "comparison-accepted",

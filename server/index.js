@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const scoreRoutes = require("./routes/scores");
 const achievementRoutes = require("./routes/achievements");
 const eventRoutes = require("./routes/events");
+const friendRoutes = require("./routes/friends");
 const comparisonRoutes = require("./routes/comparisons");
 const pushRoutes = require("./routes/push");
 
@@ -19,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/scores", scoreRoutes);
 app.use("/api/achievements", achievementRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/friends", friendRoutes);
 app.use("/api/comparisons", comparisonRoutes);
 app.use("/api/push", pushRoutes);
 

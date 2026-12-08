@@ -1147,6 +1147,39 @@ input:focus {
   align-self: center;
 }
 
+.profile-divider {
+  width: 100%;
+  margin: 0 0 20px;
+  border: 0;
+  border-top: 1px solid #34384a;
+}
+
+.profile-friends h2 {
+  margin: 0 0 16px;
+  color: #b6cef8;
+  font-size: 1.25rem;
+}
+
+.profile-friend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-friend-avatar {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #4f8cff;
+  border-radius: 50%;
+  background: #212065;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
 .profile-event-tile {
   display: flex;
   flex-direction: column;

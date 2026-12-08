@@ -12,6 +12,9 @@ export default function Profile() {
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState("");
   const [hasLoadedMoreEvents, setHasLoadedMoreEvents] = useState(false);
+  const [friends, setFriends] = useState([]);
+  const [friendsLoading, setFriendsLoading] = useState(true);
+  const [friendsError, setFriendsError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -26,6 +29,26 @@ export default function Profile() {
       })
       .finally(() => {
         if (!cancelled) setEventsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .get("/api/friends")
+      .then(({ data }) => {
+        if (!cancelled) setFriends(data);
+      })
+      .catch(() => {
+        if (!cancelled) setFriendsError("Could not load friends");
+      })
+      .finally(() => {
+        if (!cancelled) setFriendsLoading(false);
       });
 
     return () => {
@@ -95,6 +118,30 @@ export default function Profile() {
               </button>
             )}
           </>
+        )}
+      </section>
+      <hr className="profile-divider" />
+      <section className="profile-friends" aria-labelledby="profile-friends-title">
+        <h2 id="profile-friends-title">Friends</h2>
+        {friendsLoading ? (
+          <p className="muted">Loading friends…</p>
+        ) : friendsError ? (
+          <p className="error">{friendsError}</p>
+        ) : friends.length === 0 ? (
+          <p className="muted">No friends yet.</p>
+        ) : (
+          <div className="profile-friend-list">
+            {friends.map((friend) => (
+              <div
+                className="profile-friend-avatar"
+                key={friend.id}
+                aria-label={friend.username}
+                title={friend.username}
+              >
+                {friend.username.charAt(0).toUpperCase()}
+              </div>
+            ))}
+          </div>
         )}
       </section>
       <button
