@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const Score = require("../models/Score");
+const UserEvent = require("../models/UserEvent");
 const auth = require("../middleware/auth");
 const { GAMES } = require("../games");
 const { syncAchievements } = require("../achievements");
@@ -34,25 +35,56 @@ router.post("/", auth, async (req, res) => {
   }
   const update = { score };
   if (neededHelp !== undefined) update.neededHelp = neededHelp;
+  const priorScores = await Score.find({
+    user: req.user._id,
+    game,
+    date: { $ne: day },
+    neededHelp: { $ne: true },
+  }).select("score");
+  const lowerIsBetter = Boolean(GAMES[game].lowerIsBetter);
+  const isHighscore = !neededHelp && (
+    priorScores.length === 0 ||
+    (lowerIsBetter
+      ? score < Math.min(...priorScores.map((entry) => entry.score))
+      : score > Math.max(...priorScores.map((entry) => entry.score)))
+  );
   const entry = await Score.findOneAndUpdate(
     { user: req.user._id, game, date: day },
     update,
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
   const { newlyUnlocked } = await syncAchievements(req.user._id);
+  const achievedAt = new Date();
+  const newHighscore = isHighscore ? { game, score, achievedAt } : null;
+  const newlyUnlockedBadges = newlyUnlocked
+    .map((id) => BADGE_BY_ID[id])
+    .filter(Boolean)
+    .map(({ id, title, icon, description, percent }) => ({
+      id,
+      title,
+      icon,
+      description,
+      ...(percent ? { percent: true } : {}),
+    }));
+  const newEvents = [
+    ...(newHighscore
+      ? [{ user: req.user._id, type: "highscore", game, score, achievedAt }]
+      : []),
+    ...newlyUnlockedBadges.map(({ title, icon }) => ({
+      user: req.user._id,
+      type: "achievement",
+      title,
+      icon,
+      achievedAt,
+    })),
+  ];
+  if (newEvents.length > 0) await UserEvent.insertMany(newEvents);
+
   res.json({
     ...entry.toObject(),
     newlyUnlocked,
-    newlyUnlockedBadges: newlyUnlocked
-      .map((id) => BADGE_BY_ID[id])
-      .filter(Boolean)
-      .map(({ id, title, icon, description, percent }) => ({
-        id,
-        title,
-        icon,
-        description,
-        ...(percent ? { percent: true } : {}),
-      })),
+    newlyUnlockedBadges,
+    newHighscore,
   });
 });
 

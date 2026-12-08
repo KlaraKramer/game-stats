@@ -5,12 +5,6 @@ import { GAMES } from "../games";
 import ScoreChart from "../components/ScoreChart";
 import GameIcon from "../components/GameIcon";
 
-const isNewHighscore = (value, priorScores, lowerIsBetter) => {
-  if (priorScores.length === 0) return true;
-  if (lowerIsBetter) return value < Math.min(...priorScores.map((entry) => entry.score));
-  return value > Math.max(...priorScores.map((entry) => entry.score));
-};
-
 export default function GameStats() {
   const { gameId } = useParams();
   const game = GAMES[gameId];
@@ -85,14 +79,10 @@ export default function GameStats() {
     }
     setBusy(true);
     try {
-      const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
-      const priorScores = (scores || []).filter((entry) => entry.date !== today && !entry.neededHelp);
-      const isHighscore = !neededHelp && isNewHighscore(value, priorScores, lowerIsBetter);
-
-      await saveScore(value, undefined, neededHelp);
+      const savedScore = await saveScore(value, undefined, neededHelp);
       setMessage(todayEntry ? "Today's score updated!" : "Score saved!");
       setScoreInput("");
-      if (isHighscore) setHighscore(value);
+      if (savedScore.newHighscore) setHighscore(savedScore.newHighscore.score);
     } catch (err) {
       setError(err.response?.data?.error || "Could not save score");
     } finally {
@@ -115,15 +105,12 @@ export default function GameStats() {
     }
     setBusy(true);
     try {
-      const lowerIsBetter = game.lowerIsBetter ?? game.yMin !== undefined;
-      const priorScores = (scores || []).filter((entry) => entry.date !== pastDate && !entry.neededHelp);
       const helpNeededForDate = supportsNeededHelp && (pastDate === today ? neededHelp : Boolean(pastEntry?.neededHelp));
-      const isHighscore = !helpNeededForDate && isNewHighscore(value, priorScores, lowerIsBetter);
 
-      await saveScore(value, pastDate, helpNeededForDate);
+      const savedScore = await saveScore(value, pastDate, helpNeededForDate);
       setPastMessage(pastEntry ? "Score updated!" : "Score saved!");
       setPastInput("");
-      if (isHighscore) setHighscore(value);
+      if (savedScore.newHighscore) setHighscore(savedScore.newHighscore.score);
     } catch (err) {
       setPastError(err.response?.data?.error || "Could not save score");
     } finally {

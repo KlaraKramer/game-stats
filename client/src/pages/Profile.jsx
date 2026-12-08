@@ -1,9 +1,36 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import api from "../api";
+import { GAMES } from "../games";
+import GameIcon from "../components/GameIcon";
 
 export default function Profile() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    api
+      .get("/api/events")
+      .then(({ data }) => {
+        if (!cancelled) setEvents(data);
+      })
+      .catch(() => {
+        if (!cancelled) setEventsError("Could not load profile events");
+      })
+      .finally(() => {
+        if (!cancelled) setEventsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -22,6 +49,42 @@ export default function Profile() {
       <p className="profile-member-since">
         GameStats member since {joiningDate}
       </p>
+      <section className="profile-events" aria-label="Recent highscores and achievements">
+        {eventsLoading ? (
+          <p className="muted">Loading events…</p>
+        ) : eventsError ? (
+          <p className="error">{eventsError}</p>
+        ) : (
+          events.map((event) => {
+            const achievedDate = new Date(event.achievedAt).toISOString().slice(0, 10);
+            const game = event.type === "highscore" ? GAMES[event.game] : null;
+
+            return (
+              <article className="profile-event-tile" key={event._id}>
+                <div className="profile-event-confetti" aria-hidden="true">🎉</div>
+                {event.type === "highscore" ? (
+                  <>
+                    <h2>New Highscore: {event.score}</h2>
+                    {game && (
+                      <p className="profile-event-game">
+                        <GameIcon game={game} />
+                        <span>{game.name}</span>
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h2>New Achievement Unlocked:</h2>
+                    <div className="profile-event-icon" aria-hidden="true">{event.icon}</div>
+                    <h2>{event.title}</h2>
+                  </>
+                )}
+                <p className="profile-event-date">Achieved {achievedDate}</p>
+              </article>
+            );
+          })
+        )}
+      </section>
       <button
         type="button"
         className="profile-logout-button"
