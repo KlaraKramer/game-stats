@@ -760,6 +760,14 @@ input:focus {
   line-height: 1.55;
 }
 
+.feature-alert-profile-link {
+  color: #6ffcf7;
+}
+
+.feature-alert-profile-link:hover {
+  color: #a5fffb;
+}
+
 .today-complete {
   text-align: center;
   padding: 38px 20px;
