@@ -1139,8 +1139,27 @@ input:focus {
 .profile-events {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   margin-bottom: 24px;
+}
+
+.profile-event-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-event-group-date {
+  margin: 0;
+  color: #8b91a5;
+  text-align: center;
+  font-weight: 700;
+}
+
+.profile-event-group-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .profile-load-more {
@@ -1240,7 +1259,7 @@ input:focus {
 .profile-event-tile h2 {
   margin: 0;
   color: #b6cef8;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .profile-event-game {
@@ -1255,12 +1274,6 @@ input:focus {
 .profile-event-icon {
   font-size: 2.5rem;
   line-height: 1;
-}
-
-.profile-event-date {
-  margin: 0;
-  color: #8b91a5;
-  font-size: 0.9rem;
 }
 
 .profile-logout-button {

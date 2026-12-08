@@ -105,6 +105,17 @@ export default function Profile() {
     createdAt && !Number.isNaN(createdAt.getTime())
       ? createdAt.toISOString().slice(0, 10)
       : "2026-12-01";
+  const visibleEvents = events.slice(0, hasLoadedMoreEvents ? 20 : 10);
+  const eventGroups = visibleEvents.reduce((groups, event) => {
+    const date = new Date(event.achievedAt).toISOString().slice(0, 10);
+    let group = groups[groups.length - 1];
+    if (!group || group.date !== date) {
+      group = { date, events: [] };
+      groups.push(group);
+    }
+    group.events.push(event);
+    return groups;
+  }, []);
 
   return (
     <div className="profile-page">
@@ -119,33 +130,38 @@ export default function Profile() {
           <p className="error">{eventsError}</p>
         ) : (
           <>
-            {events.slice(0, hasLoadedMoreEvents ? 20 : 10).map((event) => {
-              const achievedDate = new Date(event.achievedAt).toISOString().slice(0, 10);
-              const game = event.type === "highscore" ? GAMES[event.game] : null;
+            {eventGroups.map(({ date, events: groupedEvents }) => (
+              <div className="profile-event-group" key={date}>
+                <p className="profile-event-group-date">{date}</p>
+                <div className="profile-event-group-tiles">
+                  {groupedEvents.map((event) => {
+                    const game = event.type === "highscore" ? GAMES[event.game] : null;
 
-              return (
-                <article className="profile-event-tile" key={event._id}>
-                  {event.type === "highscore" ? (
-                    <>
-                      <h2>New Highscore: {event.score}</h2>
-                      {game && (
-                        <p className="profile-event-game">
-                          <GameIcon game={game} />
-                          <span>{game.name}</span>
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <h2>New Achievement Unlocked:</h2>
-                      <div className="profile-event-icon" aria-hidden="true">{event.icon}</div>
-                      <h2>{event.title}</h2>
-                    </>
-                  )}
-                  <p className="profile-event-date">Achieved {achievedDate}</p>
-                </article>
-              );
-            })}
+                    return (
+                      <article className="profile-event-tile" key={event._id}>
+                        {event.type === "highscore" ? (
+                          <>
+                            <h2>New Highscore: {event.score}</h2>
+                            {game && (
+                              <p className="profile-event-game">
+                                <GameIcon game={game} />
+                                <span>{game.name}</span>
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <h2>New Achievement Unlocked:</h2>
+                            <div className="profile-event-icon" aria-hidden="true">{event.icon}</div>
+                            <h2>{event.title}</h2>
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
             {events.length > 10 && !hasLoadedMoreEvents && (
               <button
                 type="button"
