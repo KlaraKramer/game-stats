@@ -1160,6 +1160,10 @@ input:focus {
   font-size: 1.25rem;
 }
 
+.profile-friends {
+  margin-bottom: 32px;
+}
+
 .profile-friend-list {
   display: flex;
   flex-wrap: wrap;
@@ -1186,6 +1190,11 @@ input:focus {
   padding: 24px 16px;
 }
 
+.profile-friend-modal-avatar {
+  flex-shrink: 0;
+  cursor: default;
+}
+
 .profile-friend-modal .profile-friend-since {
   margin: -8px 0 0;
   color: #c6cbd8;
@@ -1203,6 +1212,11 @@ input:focus {
   padding: 9px 5px;
   font-size: 0.8rem;
   white-space: nowrap;
+  border: 1px solid #4f8cff;
+}
+
+.profile-friend-actions .btn:first-child {
+  border-color: #7f1d1d;
 }
 
 .profile-friend-actions .btn:disabled {

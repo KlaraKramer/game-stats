@@ -195,6 +195,9 @@ export default function Profile() {
             aria-modal="true"
             aria-labelledby="profile-friend-title"
           >
+            <div className="profile-friend-avatar profile-friend-modal-avatar" aria-hidden="true">
+              {selectedFriend.username.charAt(0).toUpperCase()}
+            </div>
             <h2 id="profile-friend-title">{selectedFriend.username}</h2>
             <p className="profile-friend-since">
               Friends since {new Date(selectedFriend.createdAt).toISOString().slice(0, 10)}
