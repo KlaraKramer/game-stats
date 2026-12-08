@@ -12,6 +12,10 @@ export default function Profile() {
   const [eventView, setEventView] = useState("my");
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState("");
+  const [friendEvents, setFriendEvents] = useState([]);
+  const [friendEventsLoaded, setFriendEventsLoaded] = useState(false);
+  const [friendEventsLoading, setFriendEventsLoading] = useState(false);
+  const [friendEventsError, setFriendEventsError] = useState("");
   const [hasLoadedMoreEvents, setHasLoadedMoreEvents] = useState(false);
   const [friends, setFriends] = useState([]);
   const [friendsLoading, setFriendsLoading] = useState(true);
@@ -39,6 +43,32 @@ export default function Profile() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (eventView !== "friend" || friendEventsLoaded) return;
+    let cancelled = false;
+    setFriendEventsLoading(true);
+
+    api
+      .get("/api/events/friends")
+      .then(({ data }) => {
+        if (!cancelled) {
+          setFriendEvents(data);
+          setFriendEventsLoaded(true);
+          setFriendEventsError("");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFriendEventsError("Could not load friend events");
+      })
+      .finally(() => {
+        if (!cancelled) setFriendEventsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [eventView, friendEventsLoaded]);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +102,7 @@ export default function Profile() {
     try {
       await api.delete(`/api/friends/${selectedFriend.id}`);
       setFriends((current) => current.filter((friend) => friend.id !== selectedFriend.id));
+      setFriendEvents((current) => current.filter((event) => event.friendId !== selectedFriend.id));
       setSelectedFriend(null);
     } catch (error) {
       setFriendActionError(error.response?.data?.error || "Could not remove friend");
@@ -106,7 +137,12 @@ export default function Profile() {
     createdAt && !Number.isNaN(createdAt.getTime())
       ? createdAt.toISOString().slice(0, 10)
       : "2026-12-01";
-  const visibleEvents = events.slice(0, hasLoadedMoreEvents ? 20 : 10);
+  const activeEvents = eventView === "my" ? events : friendEvents;
+  const activeEventsLoading = eventView === "my"
+    ? eventsLoading
+    : friendEventsLoading || (!friendEventsLoaded && !friendEventsError);
+  const activeEventsError = eventView === "my" ? eventsError : friendEventsError;
+  const visibleEvents = activeEvents.slice(0, hasLoadedMoreEvents ? 20 : 10);
   const eventGroups = visibleEvents.reduce((groups, event) => {
     const date = new Date(event.achievedAt).toISOString().slice(0, 10);
     let group = groups[groups.length - 1];
@@ -143,10 +179,10 @@ export default function Profile() {
         </button>
       </div>
       <section className="profile-events" aria-label="Recent highscores and achievements">
-        {eventView === "friend" ? null : eventsLoading ? (
+        {activeEventsLoading ? (
           <p className="muted">Loading events…</p>
-        ) : eventsError ? (
-          <p className="error">{eventsError}</p>
+        ) : activeEventsError ? (
+          <p className="error">{activeEventsError}</p>
         ) : (
           <>
             {eventGroups.map(({ date, events: groupedEvents }) => (
@@ -158,6 +194,7 @@ export default function Profile() {
 
                     return (
                       <article className="profile-event-tile" key={event._id}>
+                        {eventView === "friend" && <p className="profile-event-username">{event.username}</p>}
                         {event.type === "highscore" ? (
                           <>
                             <h2>New Highscore: {event.score}</h2>
@@ -181,7 +218,7 @@ export default function Profile() {
                 </div>
               </div>
             ))}
-            {events.length > 10 && !hasLoadedMoreEvents && (
+            {activeEvents.length > 10 && !hasLoadedMoreEvents && (
               <button
                 type="button"
                 className="btn btn-primary profile-load-more"

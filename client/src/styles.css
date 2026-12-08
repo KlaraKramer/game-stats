@@ -1266,6 +1266,12 @@ input:focus {
   font-size: 1.1rem;
 }
 
+.profile-event-username {
+  margin: 0;
+  color: #c6cbd8;
+  font-weight: 700;
+}
+
 .profile-event-game {
   display: flex;
   align-items: center;
