@@ -86,7 +86,6 @@ export default function Profile() {
 
               return (
                 <article className="profile-event-tile" key={event._id}>
-                  <div className="profile-event-confetti" aria-hidden="true">🎉</div>
                   {event.type === "highscore" ? (
                     <>
                       <h2>New Highscore: {event.score}</h2>
