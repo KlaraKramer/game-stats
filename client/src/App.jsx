@@ -310,18 +310,7 @@ function Layout() {
               aria-modal="true"
               aria-labelledby="feature-alert-title"
             >
-              <h2 id="feature-alert-title">New Feature Alert:</h2>
-              <p>
-                Head over to your{" "}
-                <Link
-                  to="/profile"
-                  className="feature-alert-profile-link"
-                  onClick={closeFeatureAlert}
-                >
-                  Profile
-                </Link>{" "}
-                page to review your achievements and your friends.
-              </p>
+              <h2 id="feature-alert-title">New Game available: Guess the Capital</h2>
               <button type="button" className="btn btn-primary highscore-close" onClick={closeFeatureAlert}>
                 Close
               </button>

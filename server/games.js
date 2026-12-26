@@ -14,6 +14,7 @@ const GAMES = {
   mapquiz: { name: "Geotrivia World Map Quiz" },
   accentle: { name: "Accentle" },
   flagquiz: { name: "Flag Quiz" },
+  guesscapital: { name: "Guess the Capital" },
 };
 
 module.exports = { GAMES };

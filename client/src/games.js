@@ -125,4 +125,12 @@ export const GAMES = {
     emoji: "🏳️",
     yMax: 25,
   },
+  guesscapital: {
+    name: "Guess the capital",
+    unit: "points",
+    link: "https://geotrivia.com/world/capitals",
+    color: "#fbbf24",
+    emoji: "🏛️",
+    yMax: 25,
+  },
 };

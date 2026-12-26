@@ -32,9 +32,9 @@ const BADGES = [
   { id: "geosize-30", title: "30+ points in GeoSize", icon: "📏", description: "Score at least 30 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 30 } },
   { id: "geosize-40", title: "40+ points in GeoSize", icon: "📏", description: "Score at least 40 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 40 } },
   { id: "geosize-45", title: "45+ points in GeoSize", icon: "📐", description: "Score at least 45 points in GeoSize on one day.", rule: { game: "geosize", op: "gte", value: 45 } },
-  { id: "geodecide-15", title: "15 points in GeoDecide", icon: "✅", description: "Score exactly 15 points in GeoDecide on one day.", rule: { game: "geodecide", op: "eq", value: 15 } },
-  { id: "geodecide-16", title: "16 points in GeoDecide", icon: "🤍", description: "Score exactly 16 points in GeoDecide on one day.", rule: { game: "geodecide", op: "eq", value: 16 } },
-  { id: "geodecide-17", title: "17 points in GeoDecide", icon: "🩷", description: "Score exactly 17 points in GeoDecide on one day.", rule: { game: "geodecide", op: "eq", value: 17 } },
+  { id: "geodecide-15", title: "15+ points in GeoDecide", icon: "✅", description: "Score at least 15 points in GeoDecide on one day.", rule: { game: "geodecide", op: "gte", value: 15 } },
+  { id: "geodecide-16", title: "16+ points in GeoDecide", icon: "🤍", description: "Score at least 16 points in GeoDecide on one day.", rule: { game: "geodecide", op: "gte", value: 16 } },
+  { id: "geodecide-17", title: "17+ points in GeoDecide", icon: "🩷", description: "Score at least 17 points in GeoDecide on one day.", rule: { game: "geodecide", op: "gte", value: 17 } },
   { id: "geodecide-18", title: "Full points and full hearts in GeoDecide", icon: "❤️", description: "Score exactly 18 points in GeoDecide on one day.", rule: { game: "geodecide", op: "eq", value: 18 } },
   { id: "geodle-10", title: "Less than 10 guesses in Geodle", icon: "🔢", description: "Use fewer than 10 guesses in Geodle on one day.", rule: { game: "geodle", op: "lt", value: 10 } },
   { id: "geodle-7", title: "Less than 7 guesses in Geodle", icon: "🏹", description: "Use fewer than 7 guesses in Geodle on one day.", rule: { game: "geodle", op: "lt", value: 7 } },
@@ -53,6 +53,9 @@ const BADGES = [
   { id: "flagquiz-15", title: "15+ points in Flag Quiz", icon: "🏳️", description: "Score at least 15 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "gte", value: 15 } },
   { id: "flagquiz-20", title: "20+ points in Flag Quiz", icon: "🏁", description: "Score at least 20 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "gte", value: 20 } },
   { id: "flagquiz-perfect", title: "All correct in Flag Quiz", icon: "🏆", description: "Score exactly 25 points in Flag Quiz on one day.", rule: { game: "flagquiz", op: "eq", value: 25 } },
+  { id: "guesscapital-15", title: "15+ points in Guess the Capital", icon: "🏙️", description: "Score at least 15 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "gte", value: 15 } },
+  { id: "guesscapital-20", title: "20+ points in Guess the Capital", icon: "🌆", description: "Score at least 20 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "gte", value: 20 } },
+  { id: "guesscapital-perfect", title: "All correct in Guess the Capital", icon: "🏆", description: "Score exactly 25 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "eq", value: 25 } },
   { id: "chronophoto-4000", title: "4000+ points in ChronoPhoto", icon: "⏱️", description: "Score at least 4000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "gte", value: 4000 } },
   { id: "chronophoto-perfect", title: "Perfect score in ChronoPhoto", icon: "🏆", description: "Score exactly 5000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "eq", value: 5000 } },
   { id: "geopaint-47", title: "47+ points in GeoPaint", icon: "🫟", description: "Score at least 47 points in GeoPaint on one day.", rule: { game: "geopaint", op: "gte", value: 47 } },
@@ -76,7 +79,8 @@ const SECTIONS = [
   { title: "Geodle", badgeIds: ["geodle-10", "geodle-7", "geodle-5", "geodle-3"] },
   { title: "Geotrivia World Map Quiz", badgeIds: ["mapquiz-70", "mapquiz-80", "mapquiz-90", "mapquiz-95", "mapquiz-100"] },
   { title: "Accentle", badgeIds: ["accentle-7000", "accentle-10000", "accentle-15000", "accentle-20000", "accentle-perfect"] },
-  { title: "Flag Quiz", badgeIds: ["flagquiz-15", "flagquiz-20", "flagquiz-perfect"] }
+  { title: "Flag Quiz", badgeIds: ["flagquiz-15", "flagquiz-20", "flagquiz-perfect"] },
+  { title: "Guess the Capital", badgeIds: ["guesscapital-15", "guesscapital-20", "guesscapital-perfect"] }
 ];
 
 const BADGE_BY_ID = Object.fromEntries(BADGES.map((badge) => [badge.id, badge]));
