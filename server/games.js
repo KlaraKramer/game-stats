@@ -15,6 +15,7 @@ const GAMES = {
   accentle: { name: "Accentle" },
   flagquiz: { name: "Flag Quiz" },
   guesscapital: { name: "Guess the Capital" },
+  "us-states": { name: "US States", maxScore: 100 },
 };
 
 module.exports = { GAMES };

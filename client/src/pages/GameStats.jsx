@@ -73,8 +73,8 @@ export default function GameStats() {
     setError("");
     setMessage("");
     const value = Number(scoreInput);
-    if (!Number.isFinite(value) || value < 0) {
-      setError("Enter a valid non-negative number");
+    if (!Number.isFinite(value) || value < 0 || (game.maxScore !== undefined && value > game.maxScore)) {
+      setError(game.maxScore !== undefined ? `Enter a score between 0 and ${game.maxScore}` : "Enter a valid non-negative number");
       return;
     }
     setBusy(true);
@@ -99,8 +99,8 @@ export default function GameStats() {
       return;
     }
     const value = Number(pastInput);
-    if (!Number.isFinite(value) || value < 0) {
-      setPastError("Enter a valid non-negative number");
+    if (!Number.isFinite(value) || value < 0 || (game.maxScore !== undefined && value > game.maxScore)) {
+      setPastError(game.maxScore !== undefined ? `Enter a score between 0 and ${game.maxScore}` : "Enter a valid non-negative number");
       return;
     }
     setBusy(true);
@@ -183,6 +183,7 @@ export default function GameStats() {
               <input
                 type="number"
                 min="0"
+                max={game.maxScore}
                 step="any"
                 value={scoreInput}
                 onChange={(e) => setScoreInput(e.target.value)}
@@ -227,6 +228,7 @@ export default function GameStats() {
                 <input
                   type="number"
                   min="0"
+                  max={game.maxScore}
                   step="any"
                   value={pastInput}
                   onChange={(e) => setPastInput(e.target.value)}

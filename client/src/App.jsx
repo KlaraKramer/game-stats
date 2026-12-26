@@ -48,9 +48,11 @@ function Layout() {
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
   const [pushSetupError, setPushSetupError] = useState("");
   const [featureAlertOpen, setFeatureAlertOpen] = useState(false);
+  const [usStatesAlertOpen, setUsStatesAlertOpen] = useState(false);
 
   useEffect(() => {
     setFeatureAlertOpen(Boolean(user && !user.profileFeatureAnnouncementShown));
+    setUsStatesAlertOpen(Boolean(user && user.profileFeatureAnnouncementShown && !user.usStatesAnnouncementShown));
   }, [user]);
 
   useEffect(() => {
@@ -247,10 +249,20 @@ function Layout() {
 
   const closeFeatureAlert = async () => {
     setFeatureAlertOpen(false);
+    if (!user?.usStatesAnnouncementShown) setUsStatesAlertOpen(true);
     try {
       await api.post("/api/auth/profile-feature-announcement-shown");
     } catch {
       setComparisonNotice("Could not save the feature announcement status.");
+    }
+  };
+
+  const closeUsStatesAlert = async () => {
+    setUsStatesAlertOpen(false);
+    try {
+      await api.post("/api/auth/us-states-announcement-shown");
+    } catch {
+      setComparisonNotice("Could not save the US States announcement status.");
     }
   };
 
@@ -312,6 +324,21 @@ function Layout() {
             >
               <h2 id="feature-alert-title">New Game available: Guess the Capital</h2>
               <button type="button" className="btn btn-primary highscore-close" onClick={closeFeatureAlert}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+        {usStatesAlertOpen && !incomingRequest && !pushPromptOpen && (
+          <div className="modal-backdrop" role="presentation">
+            <div
+              className="highscore-modal feature-alert-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="us-states-alert-title"
+            >
+              <h2 id="us-states-alert-title">New game: US States</h2>
+              <button type="button" className="btn btn-primary highscore-close" onClick={closeUsStatesAlert}>
                 Close
               </button>
             </div>

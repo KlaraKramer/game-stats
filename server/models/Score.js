@@ -5,7 +5,7 @@ const scoreSchema = new mongoose.Schema({
   game: {
     type: String,
     required: true,
-    enum: ["geopaint", "chronophoto", "wordle", "extraplot", "worldwarp", "geomoment", "georoute", "georankle", "georankle-europe", "geosize", "geodecide", "geodle", "mapquiz", "accentle", "flagquiz", "guesscapital"],
+    enum: ["geopaint", "chronophoto", "wordle", "extraplot", "worldwarp", "geomoment", "georoute", "georankle", "georankle-europe", "geosize", "geodecide", "geodle", "mapquiz", "accentle", "flagquiz", "guesscapital", "us-states"],
   },
   date: { type: String, required: true },
   score: { type: Number, required: true, min: 0 },

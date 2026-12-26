@@ -10,6 +10,7 @@ const publicUser = (u) => ({
   createdAt: u.createdAt || null,
   pushPromptShown: Boolean(u.pushPromptShownAt),
   profileFeatureAnnouncementShown: Boolean(u.profileFeatureAnnouncementShownAt),
+  usStatesAnnouncementShown: Boolean(u.usStatesAnnouncementShownAt),
 });
 
 router.post("/signup", async (req, res) => {
@@ -58,6 +59,14 @@ router.post("/profile-feature-announcement-shown", auth, async (req, res) => {
     await req.user.save();
   }
   res.json({ profileFeatureAnnouncementShown: true });
+});
+
+router.post("/us-states-announcement-shown", auth, async (req, res) => {
+  if (!req.user.usStatesAnnouncementShownAt) {
+    req.user.usStatesAnnouncementShownAt = new Date();
+    await req.user.save();
+  }
+  res.json({ usStatesAnnouncementShown: true });
 });
 
 module.exports = router;

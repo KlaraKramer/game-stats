@@ -56,6 +56,11 @@ const BADGES = [
   { id: "guesscapital-15", title: "15+ points in Guess the Capital", icon: "🏙️", description: "Score at least 15 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "gte", value: 15 } },
   { id: "guesscapital-20", title: "20+ points in Guess the Capital", icon: "🌆", description: "Score at least 20 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "gte", value: 20 } },
   { id: "guesscapital-perfect", title: "All correct in Guess the Capital", icon: "🏆", description: "Score exactly 25 points in Guess the Capital on one day.", rule: { game: "guesscapital", op: "eq", value: 25 } },
+  { id: "us-states-60", title: "60%+ in US States", icon: "🍟", description: "Score at least 60% in US States on one day.", rule: { game: "us-states", op: "gte", value: 60 } },
+  { id: "us-states-70", title: "70%+ in US States", icon: "🍔", description: "Score at least 70% in US States on one day.", rule: { game: "us-states", op: "gte", value: 70 } },
+  { id: "us-states-80", title: "80%+ in US States", icon: "🏈", description: "Score at least 80% in US States on one day.", rule: { game: "us-states", op: "gte", value: 80 } },
+  { id: "us-states-90", title: "90%+ in US States", icon: "🇺🇸", description: "Score at least 90% in US States on one day.", rule: { game: "us-states", op: "gte", value: 90 } },
+  { id: "us-states-perfect", title: "Perfect score in US States", icon: "🏆", description: "Score exactly 100% in US States on one day.", rule: { game: "us-states", op: "eq", value: 100 } },
   { id: "chronophoto-4000", title: "4000+ points in ChronoPhoto", icon: "⏱️", description: "Score at least 4000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "gte", value: 4000 } },
   { id: "chronophoto-perfect", title: "Perfect score in ChronoPhoto", icon: "🏆", description: "Score exactly 5000 points in ChronoPhoto on one day.", rule: { game: "chronophoto", op: "eq", value: 5000 } },
   { id: "geopaint-47", title: "47+ points in GeoPaint", icon: "🫟", description: "Score at least 47 points in GeoPaint on one day.", rule: { game: "geopaint", op: "gte", value: 47 } },
@@ -80,7 +85,8 @@ const SECTIONS = [
   { title: "Geotrivia World Map Quiz", badgeIds: ["mapquiz-70", "mapquiz-80", "mapquiz-90", "mapquiz-95", "mapquiz-100"] },
   { title: "Accentle", badgeIds: ["accentle-7000", "accentle-10000", "accentle-15000", "accentle-20000", "accentle-perfect"] },
   { title: "Flag Quiz", badgeIds: ["flagquiz-15", "flagquiz-20", "flagquiz-perfect"] },
-  { title: "Guess the Capital", badgeIds: ["guesscapital-15", "guesscapital-20", "guesscapital-perfect"] }
+  { title: "Guess the Capital", badgeIds: ["guesscapital-15", "guesscapital-20", "guesscapital-perfect"] },
+  { title: "US States", badgeIds: ["us-states-60", "us-states-70", "us-states-80", "us-states-90", "us-states-perfect"] }
 ];
 
 const BADGE_BY_ID = Object.fromEntries(BADGES.map((badge) => [badge.id, badge]));

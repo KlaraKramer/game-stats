@@ -17,6 +17,8 @@ router.post("/", auth, async (req, res) => {
   if (!GAMES[game]) return res.status(400).json({ error: "Unknown game" });
   if (typeof score !== "number" || !Number.isFinite(score) || score < 0)
     return res.status(400).json({ error: "Score must be a non-negative number" });
+  if (GAMES[game].maxScore !== undefined && score > GAMES[game].maxScore)
+    return res.status(400).json({ error: `Score cannot exceed ${GAMES[game].maxScore}` });
   if (neededHelp !== undefined && typeof neededHelp !== "boolean")
     return res.status(400).json({ error: "Needed help must be a boolean" });
   if (neededHelp && !["georoute", "geodle"].includes(game))

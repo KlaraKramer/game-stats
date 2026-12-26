@@ -133,4 +133,13 @@ export const GAMES = {
     emoji: "🏛️",
     yMax: 25,
   },
+  "us-states": {
+    name: "US States",
+    unit: "% accuracy",
+    link: "https://geotrivia.com/us-states",
+    color: "#60a5fa",
+    emoji: "🗽",
+    yMax: 100,
+    maxScore: 100,
+  },
 };
